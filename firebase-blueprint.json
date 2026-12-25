@@ -1,0 +1,4935 @@
+{
+  "entities": {
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Unique username reservation record keyed by lowercase handle.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 28,
+          "pattern": "^[a-z0-9_\\.]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "handle",
+        "createdAt"
+      ]
+    },
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public creator profile in Vibely without private PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 28,
+          "pattern": "^[a-z0-9_\\.]+$"
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "statusText": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "preferredMood": {
+          "type": "string",
+          "enum": [
+            "Chill",
+            "Happy",
+            "Dreamy",
+            "Creative",
+            "Cozy",
+            "Random",
+            "Cosmic",
+            "Calm",
+            "Pastel",
+            "Mint"
+          ]
+        },
+        "profileAccent": {
+          "type": "string",
+          "enum": [
+            "violet",
+            "blue",
+            "mint",
+            "lavender"
+          ]
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "avatarPreset": {
+          "type": "string",
+          "enum": [
+            "orbital-violet",
+            "mint-horizon",
+            "pastel-aura",
+            "lavender-prism",
+            "deep-navy",
+            "solar-mint"
+          ]
+        },
+        "isPrivate": {
+          "type": "boolean"
+        },
+        "acceptsMessages": {
+          "type": "boolean"
+        },
+        "commentPolicy": {
+          "type": "string",
+          "enum": [
+            "everyone",
+            "followers",
+            "nobody"
+          ]
+        },
+        "interactionPolicy": {
+          "type": "string",
+          "enum": [
+            "everyone",
+            "followers"
+          ]
+        },
+        "discoverable": {
+          "type": "boolean"
+        },
+        "ageConfirmed": {
+          "type": "boolean"
+        },
+        "safetyStatus": {
+          "type": "string",
+          "enum": [
+            "good",
+            "warned",
+            "restricted",
+            "banned"
+          ]
+        },
+        "warningCount": {
+          "type": "number"
+        },
+        "safetyReason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "safetyUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "termsAcceptedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "privacyAcceptedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "followersCount": {
+          "type": "number"
+        },
+        "followingCount": {
+          "type": "number"
+        },
+        "postsCount": {
+          "type": "number"
+        },
+        "premiumPlan": {
+          "type": "string",
+          "enum": [
+            "monthly",
+            "quarterly",
+            "yearly"
+          ]
+        },
+        "premiumStatus": {
+          "type": "string",
+          "enum": [
+            "none",
+            "active",
+            "cancelled",
+            "expired"
+          ]
+        },
+        "premiumStartedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "premiumExpiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "premiumAutoRenew": {
+          "type": "boolean"
+        },
+        "premiumStripeSessionId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "premiumTrialUsed": {
+          "type": "boolean"
+        },
+        "premiumCustomization": {
+          "type": "object",
+          "properties": {
+            "themeId": {
+              "type": "string",
+              "enum": [
+                "default",
+                "royal-gold",
+                "golden-monarch",
+                "diamond-obsidian",
+                "obsidian-amber",
+                "imperial-rose",
+                "emerald-sovereign",
+                "sapphire-noir",
+                "amethyst-velvet",
+                "aurora-prism",
+                "cyber-gold",
+                "crimson-velvet"
+              ]
+            },
+            "frameId": {
+              "type": "string",
+              "enum": [
+                "none",
+                "golden-glow",
+                "diamond",
+                "neon",
+                "rainbow",
+                "galaxy",
+                "fire",
+                "ice",
+                "purple-light",
+                "royal-gold",
+                "minimal-silver",
+                "gold-orbit",
+                "solar-pulse",
+                "prismatic-crown",
+                "obsidian-spark",
+                "emerald-luxe"
+              ]
+            },
+            "backgroundId": {
+              "type": "string",
+              "enum": [
+                "default",
+                "galaxy",
+                "golden-luxury",
+                "dark-mode",
+                "ocean",
+                "sunset",
+                "purple-dream",
+                "neon-city",
+                "minimal-white",
+                "black-gold",
+                "aurora",
+                "pink-clouds",
+                "blue-sky",
+                "diamond",
+                "abstract",
+                "custom",
+                "obsidian-velvet",
+                "gilded-aurora",
+                "champagne-grid",
+                "starlight-onyx",
+                "imperial-silk"
+              ]
+            },
+            "profileStyleId": {
+              "type": "string",
+              "enum": [
+                "classic",
+                "obsidian-editorial",
+                "gilded-showcase",
+                "monarch-atelier"
+              ]
+            },
+            "showBadge": {
+              "type": "boolean"
+            },
+            "accentColorId": {
+              "type": "string",
+              "enum": [
+                "gold",
+                "blue",
+                "purple",
+                "pink",
+                "red",
+                "green",
+                "turquoise",
+                "black",
+                "custom"
+              ]
+            },
+            "customAccentHex": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "customBackgroundUrl": {
+              "type": "string",
+              "maxLength": 450000
+            },
+            "decorationId": {
+              "type": "string",
+              "enum": [
+                "none",
+                "gold-aura",
+                "corner-filigree",
+                "diamond-shimmer",
+                "crown-ribbon"
+              ]
+            },
+            "badgeStyleId": {
+              "type": "string",
+              "enum": [
+                "diamond-gold",
+                "royal-crown",
+                "obsidian-gem"
+              ]
+            },
+            "customCatalogFrameId": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "customCatalogBgId": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "handle",
+        "preferredMood",
+        "isPrivate",
+        "ageConfirmed",
+        "termsAcceptedAt",
+        "privacyAcceptedAt",
+        "followersCount",
+        "followingCount",
+        "postsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ModeratorRole": {
+      "title": "ModeratorRole",
+      "description": "Server-verified moderator registry entry managed exclusively by admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 28,
+          "pattern": "^[a-z0-9_\\.]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "assignedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "handle",
+        "displayName",
+        "assignedBy",
+        "createdAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated private user PII (no passwords ever stored in Firestore).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateE2EEKey": {
+      "title": "UserPrivateE2EEKey",
+      "description": "Owner-exclusive ECDH P-256 keypair backup enabling multi-device decryption continuity.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kty": {
+          "type": "string",
+          "enum": [
+            "EC"
+          ]
+        },
+        "crv": {
+          "type": "string",
+          "enum": [
+            "P-256"
+          ]
+        },
+        "x": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 128
+        },
+        "y": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 128
+        },
+        "d": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 128
+        },
+        "keyVersion": {
+          "type": "number"
+        },
+        "fingerprint": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "kty",
+        "crv",
+        "x",
+        "y",
+        "d",
+        "keyVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Vibely post document.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "authorHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 28
+        },
+        "authorAvatarUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "authorAvatarPreset": {
+          "type": "string",
+          "enum": [
+            "orbital-violet",
+            "mint-horizon",
+            "pastel-aura",
+            "lavender-prism",
+            "deep-navy",
+            "solar-mint"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "content": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3000
+        },
+        "mood": {
+          "type": "string",
+          "enum": [
+            "Chill",
+            "Happy",
+            "Dreamy",
+            "Creative",
+            "Cozy",
+            "Random",
+            "Cosmic",
+            "Calm",
+            "Pastel",
+            "Mint"
+          ]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "space",
+            "followers",
+            "draft"
+          ]
+        },
+        "previousVisibility": {
+          "type": "string",
+          "enum": [
+            "space",
+            "followers",
+            "draft"
+          ]
+        },
+        "backdropVariant": {
+          "type": "string",
+          "enum": [
+            "none",
+            "violet-blue",
+            "mint-navy",
+            "lavender-mist"
+          ]
+        },
+        "hashtags": {
+          "type": "array"
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 580000
+        },
+        "storagePath": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "audienceUids": {
+          "type": "array"
+        },
+        "isEdited": {
+          "type": "boolean"
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": [
+            "active",
+            "limited",
+            "hidden"
+          ]
+        },
+        "sensitiveReason": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "moderatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "moderatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "dailyVibeDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dailyVibeTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "likesCount": {
+          "type": "number"
+        },
+        "commentsCount": {
+          "type": "number"
+        },
+        "sharesCount": {
+          "type": "number"
+        },
+        "savesCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "content",
+        "mood",
+        "visibility",
+        "backdropVariant",
+        "likesCount",
+        "commentsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment or reply attached to a Vibely post.",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "authorHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 28
+        },
+        "authorAvatarUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "authorAvatarPreset": {
+          "type": "string",
+          "enum": [
+            "orbital-violet",
+            "mint-horizon",
+            "pastel-aura",
+            "lavender-prism",
+            "deep-navy",
+            "solar-mint"
+          ]
+        },
+        "parentCommentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "replyToAuthorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "replyToHandle": {
+          "type": "string",
+          "maxLength": 28
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": [
+            "active",
+            "limited",
+            "hidden"
+          ]
+        },
+        "sensitiveReason": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "moderatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "moderatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "postId",
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "text",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Like": {
+      "title": "Like",
+      "description": "Deterministic post like record ({postId}_{userId}).",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "postId",
+        "userId",
+        "createdAt"
+      ]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Deterministic block relationship ({blockerId}_{blockedUserId}).",
+      "type": "object",
+      "properties": {
+        "blockerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "blockedUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "blockedUserName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "blockedUserHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 28
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "blockerId",
+        "blockedUserId",
+        "blockedUserName",
+        "blockedUserHandle",
+        "createdAt"
+      ]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Deterministic follow relationship ({followerId}_{targetUserId}).",
+      "type": "object",
+      "properties": {
+        "followerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "followerId",
+        "targetUserId",
+        "createdAt"
+      ]
+    },
+    "FollowRequest": {
+      "title": "FollowRequest",
+      "description": "Follow request for private Vibely profiles.",
+      "type": "object",
+      "properties": {
+        "requesterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "accepted",
+            "declined"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "requesterId",
+        "targetUserId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Private user notification record.",
+      "type": "object",
+      "properties": {
+        "recipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "actorHandle": {
+          "type": "string",
+          "maxLength": 28
+        },
+        "actorAvatarUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "actorAvatarPreset": {
+          "type": "string",
+          "enum": [
+            "orbital-violet",
+            "mint-horizon",
+            "pastel-aura",
+            "lavender-prism",
+            "deep-navy",
+            "solar-mint"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "like",
+            "comment",
+            "reply",
+            "follow",
+            "follow_request",
+            "follow_accepted",
+            "clip_vote",
+            "poll",
+            "post_action",
+            "system"
+          ]
+        },
+        "entityType": {
+          "type": "string",
+          "enum": [
+            "post",
+            "clip",
+            "moment",
+            "profile",
+            "poll",
+            "settings",
+            "system"
+          ]
+        },
+        "entityId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "previewText": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "recipientId",
+        "actorId",
+        "type",
+        "title",
+        "read",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedPost": {
+      "title": "SavedPost",
+      "description": "User's private bookmark linking to a post ({userId}_{postId}).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "collectionId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "postId",
+        "createdAt"
+      ]
+    },
+    "Collection": {
+      "title": "Collection",
+      "description": "Curated collection of saved Vibely items with visual covers.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "private",
+            "space"
+          ]
+        },
+        "coverVariant": {
+          "type": "string",
+          "enum": [
+            "aurora-violet",
+            "mint-tide",
+            "cosmic-indigo",
+            "sunset-lavender",
+            "midnight-slate"
+          ]
+        },
+        "coverUrl": {
+          "type": "string",
+          "maxLength": 450000
+        },
+        "postIds": {
+          "type": "array"
+        },
+        "itemsCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "visibility",
+        "itemsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Clip": {
+      "title": "Clip",
+      "description": "Vertical 9:16 VibeClip short-form item.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "authorHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 28
+        },
+        "authorAvatarUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "authorAvatarPreset": {
+          "type": "string",
+          "enum": [
+            "orbital-violet",
+            "mint-horizon",
+            "pastel-aura",
+            "lavender-prism",
+            "deep-navy",
+            "solar-mint"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3000
+        },
+        "mood": {
+          "type": "string",
+          "enum": [
+            "Chill",
+            "Happy",
+            "Dreamy",
+            "Creative",
+            "Cozy",
+            "Random",
+            "Cosmic",
+            "Calm",
+            "Pastel",
+            "Mint"
+          ]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "space",
+            "followers",
+            "draft"
+          ]
+        },
+        "previousVisibility": {
+          "type": "string",
+          "enum": [
+            "space",
+            "followers",
+            "draft"
+          ]
+        },
+        "backdropVariant": {
+          "type": "string",
+          "enum": [
+            "none",
+            "violet-blue",
+            "mint-navy",
+            "lavender-mist"
+          ]
+        },
+        "hashtags": {
+          "type": "array"
+        },
+        "captions": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "allowComments": {
+          "type": "boolean"
+        },
+        "audienceUids": {
+          "type": "array"
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "posterUrl": {
+          "type": "string",
+          "maxLength": 580000
+        },
+        "storagePath": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": [
+            "9:16",
+            "4:5",
+            "1:1",
+            "16:9"
+          ]
+        },
+        "originalAudioVolume": {
+          "type": "number"
+        },
+        "segments": {
+          "type": "array",
+          "description": "Ordered media timeline segments with trim, crop, transition, animation, color grading (filterPreset, brightness, contrast, saturation), playbackRate, rotation, and flipH."
+        },
+        "textLayers": {
+          "type": "array",
+          "description": "Timed text overlay layers with fontStyle, bgStyle, animation, textAlign, opacity, shadowStyle, rotation, letterSpacing, and uppercase."
+        },
+        "stickerLayers": {
+          "type": "array",
+          "description": "Timed sticker overlay layers across emoji, mood, decorative, and vibely packs with scale, rotation, and opacity."
+        },
+        "musicAttribution": {
+          "type": "object",
+          "description": "Audio track attribution, startSeconds, volume, fadeInSeconds, fadeOutSeconds, and duckOriginalAudio."
+        },
+        "coverOverlay": {
+          "type": "object"
+        },
+        "pollId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "votesCount": {
+          "type": "number"
+        },
+        "viewsCount": {
+          "type": "number"
+        },
+        "commentsCount": {
+          "type": "number"
+        },
+        "sharesCount": {
+          "type": "number"
+        },
+        "savesCount": {
+          "type": "number"
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": [
+            "active",
+            "limited",
+            "hidden"
+          ]
+        },
+        "sensitiveReason": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "moderatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "moderatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "description",
+        "mood",
+        "visibility",
+        "backdropVariant",
+        "durationSeconds",
+        "votesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClipComment": {
+      "title": "ClipComment",
+      "description": "Comment or reply attached to a VibeClip.",
+      "type": "object",
+      "properties": {
+        "clipId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "authorHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 28
+        },
+        "authorAvatarUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "authorAvatarPreset": {
+          "type": "string",
+          "enum": [
+            "orbital-violet",
+            "mint-horizon",
+            "pastel-aura",
+            "lavender-prism",
+            "deep-navy",
+            "solar-mint"
+          ]
+        },
+        "parentCommentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "replyToAuthorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "replyToHandle": {
+          "type": "string",
+          "maxLength": 28
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": [
+            "active",
+            "limited",
+            "hidden"
+          ]
+        },
+        "sensitiveReason": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "moderatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "moderatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "clipId",
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "text",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedClip": {
+      "title": "SavedClip",
+      "description": "User's private bookmark linking to a VibeClip ({userId}_{clipId}).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clipId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "clipId",
+        "createdAt"
+      ]
+    },
+    "ClipVote": {
+      "title": "ClipVote",
+      "description": "Deterministic vote on a VibeClip ({clipId}_{userId}).",
+      "type": "object",
+      "properties": {
+        "clipId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "value": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "clipId",
+        "userId",
+        "value",
+        "createdAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1:1 conversation metadata with E2EE encrypted preview envelope and per-participant pin/hide controls.",
+      "type": "object",
+      "properties": {
+        "participantIds": {
+          "type": "array"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "lastMessageCiphertext": {
+          "type": "string",
+          "maxLength": 24000
+        },
+        "lastMessageIv": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "lastMessageEncrypted": {
+          "type": "boolean"
+        },
+        "lastMessageEncryptionVersion": {
+          "type": "number"
+        },
+        "lastMessageKind": {
+          "type": "string",
+          "enum": [
+            "text",
+            "image",
+            "video",
+            "audio"
+          ]
+        },
+        "lastMessageAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "pinnedBy": {
+          "type": "array"
+        },
+        "hiddenBy": {
+          "type": "array"
+        },
+        "customNames": {
+          "type": "object"
+        },
+        "chatThemes": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "participantIds",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Real-time end-to-end encrypted 1:1 direct message supporting text, photos, videos, voice audio, and participant emoji reactions.",
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "isEncrypted": {
+          "type": "boolean"
+        },
+        "ciphertext": {
+          "type": "string",
+          "maxLength": 24000
+        },
+        "iv": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "encryptionVersion": {
+          "type": "number"
+        },
+        "messageKind": {
+          "type": "string",
+          "enum": [
+            "text",
+            "image",
+            "video",
+            "audio"
+          ]
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 580000
+        },
+        "mediaStoragePath": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "mediaEncrypted": {
+          "type": "boolean"
+        },
+        "mediaIv": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "mediaMimeType": {
+          "type": "string",
+          "maxLength": 96
+        },
+        "audioDurationSec": {
+          "type": "number"
+        },
+        "reactions": {
+          "type": "object"
+        },
+        "delivered": {
+          "type": "boolean"
+        },
+        "deliveredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "readAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "conversationId",
+        "senderId",
+        "recipientId",
+        "body",
+        "read",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatKey": {
+      "title": "ChatKey",
+      "description": "Verified user's public ECDH P-256 identity key for E2EE private messaging.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "algorithm": {
+          "type": "string",
+          "enum": [
+            "ECDH-P256"
+          ]
+        },
+        "kty": {
+          "type": "string",
+          "enum": [
+            "EC"
+          ]
+        },
+        "crv": {
+          "type": "string",
+          "enum": [
+            "P-256"
+          ]
+        },
+        "x": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 128
+        },
+        "y": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 128
+        },
+        "keyVersion": {
+          "type": "number"
+        },
+        "fingerprint": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "algorithm",
+        "kty",
+        "crv",
+        "x",
+        "y",
+        "keyVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatPresence": {
+      "title": "ChatPresence",
+      "description": "Real-time user online status, last active timestamp, and active typing conversation indicator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isOnline": {
+          "type": "boolean"
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "typingToConversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "typingUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "isOnline",
+        "lastActiveAt",
+        "updatedAt"
+      ]
+    },
+    "PushToken": {
+      "title": "PushToken",
+      "description": "Owner-private Firebase Cloud Messaging registration token for web push notifications.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "token": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 512
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "web"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "token",
+        "platform",
+        "enabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Private abuse or safety report readable only by reporter and verified moderators/admins.",
+      "type": "object",
+      "properties": {
+        "reporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetType": {
+          "type": "string",
+          "enum": [
+            "post",
+            "clip",
+            "moment",
+            "comment",
+            "poll",
+            "user",
+            "message",
+            "security"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetAuthorId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "targetLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "targetSnippet": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "screeningFlag": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "spam",
+            "harassment",
+            "inappropriate",
+            "youth_safety",
+            "self_harm",
+            "scam_phishing",
+            "hate_speech",
+            "copyright",
+            "security_issue",
+            "other"
+          ]
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "reviewing",
+            "resolved",
+            "dismissed"
+          ]
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "resolutionNote": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reporterId",
+        "targetType",
+        "targetId",
+        "reason",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReportLock": {
+      "title": "ReportLock",
+      "description": "Server-time rate-limit and duplicate report protection record ({reporterId}_{targetType}_{targetId}).",
+      "type": "object",
+      "properties": {
+        "reporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetType": {
+          "type": "string",
+          "enum": [
+            "post",
+            "clip",
+            "moment",
+            "comment",
+            "poll",
+            "user",
+            "message",
+            "security"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportCount": {
+          "type": "number"
+        },
+        "lastReportedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reporterId",
+        "targetType",
+        "targetId",
+        "reportCount",
+        "lastReportedAt"
+      ]
+    },
+    "ModerationAction": {
+      "title": "ModerationAction",
+      "description": "Moderator/Admin audit log record.",
+      "type": "object",
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "targetType": {
+          "type": "string",
+          "enum": [
+            "post",
+            "clip",
+            "moment",
+            "comment",
+            "poll",
+            "user",
+            "message",
+            "security"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetAuthorId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "warn",
+            "restrict",
+            "hide",
+            "limit",
+            "restore",
+            "ban",
+            "unban",
+            "delete_content",
+            "dismiss"
+          ]
+        },
+        "moderatorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "moderator"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "targetType",
+        "targetId",
+        "action",
+        "moderatorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable administrative and governance audit trail verified by backend and Firestore rules.",
+      "type": "object",
+      "properties": {
+        "actorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "moderator"
+          ]
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "grant_admin",
+            "revoke_admin",
+            "grant_moderator",
+            "revoke_moderator",
+            "delete_content",
+            "delete_message",
+            "restrict_account",
+            "ban_account",
+            "unban_account",
+            "warn_account",
+            "hide_content",
+            "limit_content",
+            "restore_content",
+            "report_status_change",
+            "dismiss_report",
+            "premium_test_grant",
+            "premium_test_revoke",
+            "premium_catalog_update",
+            "premium_trial_reminders_run",
+            "stripe_connect_update",
+            "admin_email_send"
+          ]
+        },
+        "targetType": {
+          "type": "string",
+          "enum": [
+            "post",
+            "clip",
+            "moment",
+            "comment",
+            "poll",
+            "user",
+            "message",
+            "security",
+            "role",
+            "report",
+            "premium",
+            "mail"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "verifiedBackend": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "actorId",
+        "actorRole",
+        "eventType",
+        "targetType",
+        "targetId",
+        "summary",
+        "verifiedBackend",
+        "createdAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Private user preferences, privacy, and youth safety controls.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "theme": {
+          "type": "string",
+          "enum": [
+            "dark",
+            "light"
+          ]
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "pl",
+            "en",
+            "de",
+            "es",
+            "it",
+            "uk",
+            "pt",
+            "nl",
+            "cs",
+            "sk",
+            "bg",
+            "hr",
+            "tr",
+            "sv",
+            "no",
+            "da",
+            "fi",
+            "el",
+            "ro",
+            "hu",
+            "zh",
+            "ja",
+            "ko",
+            "hi",
+            "vi",
+            "id",
+            "th",
+            "ar",
+            "ru",
+            "fr",
+            "ca",
+            "et",
+            "lt",
+            "lv",
+            "sl",
+            "sr",
+            "bs",
+            "mk",
+            "sq",
+            "is",
+            "ga",
+            "ms",
+            "tl",
+            "he",
+            "fa",
+            "bn",
+            "ur",
+            "sw",
+            "ta",
+            "ka"
+          ]
+        },
+        "privateAccount": {
+          "type": "boolean"
+        },
+        "allowDirectMessages": {
+          "type": "boolean"
+        },
+        "emailNotifications": {
+          "type": "boolean"
+        },
+        "pushNotifications": {
+          "type": "boolean"
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": [
+            "violet",
+            "blue",
+            "mint",
+            "lavender"
+          ]
+        },
+        "commentPolicy": {
+          "type": "string",
+          "enum": [
+            "everyone",
+            "followers",
+            "nobody"
+          ]
+        },
+        "interactionPolicy": {
+          "type": "string",
+          "enum": [
+            "everyone",
+            "followers"
+          ]
+        },
+        "defaultPostVisibility": {
+          "type": "string",
+          "enum": [
+            "space",
+            "followers",
+            "draft"
+          ]
+        },
+        "autoApproveFollowRequests": {
+          "type": "boolean"
+        },
+        "discoverable": {
+          "type": "boolean"
+        },
+        "youthSafeMode": {
+          "type": "boolean"
+        },
+        "dailyVibeNotifications": {
+          "type": "boolean"
+        },
+        "notificationPreferences": {
+          "type": "object",
+          "properties": {
+            "likes": {
+              "type": "boolean"
+            },
+            "comments": {
+              "type": "boolean"
+            },
+            "replies": {
+              "type": "boolean"
+            },
+            "follows": {
+              "type": "boolean"
+            },
+            "clipVotes": {
+              "type": "boolean"
+            },
+            "system": {
+              "type": "boolean"
+            }
+          }
+        },
+        "accessibility": {
+          "type": "object",
+          "properties": {
+            "reducedMotion": {
+              "type": "boolean"
+            },
+            "highContrast": {
+              "type": "boolean"
+            },
+            "readableTypography": {
+              "type": "boolean"
+            },
+            "fontScale": {
+              "type": "string",
+              "enum": [
+                "sm",
+                "md",
+                "lg"
+              ]
+            }
+          }
+        },
+        "clipPreferences": {
+          "type": "object",
+          "properties": {
+            "autoplay": {
+              "type": "boolean"
+            },
+            "dataSaver": {
+              "type": "boolean"
+            },
+            "feedOrder": {
+              "type": "string",
+              "enum": [
+                "recommended",
+                "chronological"
+              ]
+            },
+            "preferredMoods": {
+              "type": "array"
+            },
+            "hiddenMoods": {
+              "type": "array"
+            },
+            "breakReminderMinutes": {
+              "type": "number"
+            },
+            "showCaptionsByDefault": {
+              "type": "boolean"
+            }
+          }
+        },
+        "recommendationPreferences": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "chronological",
+                "recommended"
+              ]
+            },
+            "personalizedEnabled": {
+              "type": "boolean"
+            },
+            "hideSpamAndLowQuality": {
+              "type": "boolean"
+            },
+            "preferredTopics": {
+              "type": "array"
+            },
+            "hiddenTopics": {
+              "type": "array"
+            },
+            "preferredMoods": {
+              "type": "array"
+            },
+            "hiddenMoods": {
+              "type": "array"
+            },
+            "mutedCreatorIds": {
+              "type": "array"
+            },
+            "notInterestedIds": {
+              "type": "array"
+            }
+          }
+        },
+        "chatWallpaper": {
+          "type": "string",
+          "enum": [
+            "default",
+            "aurora",
+            "midnight",
+            "mint",
+            "sunset",
+            "geometric",
+            "minimal",
+            "custom"
+          ]
+        },
+        "chatWallpaperImage": {
+          "type": "string",
+          "maxLength": 380000
+        },
+        "chatTheme": {
+          "type": "string",
+          "enum": [
+            "default",
+            "ocean",
+            "emerald",
+            "sunset",
+            "berry",
+            "graphite"
+          ]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "theme",
+        "language",
+        "privateAccount",
+        "allowDirectMessages",
+        "emailNotifications",
+        "pushNotifications",
+        "updatedAt"
+      ]
+    },
+    "DailyVibeEntry": {
+      "title": "DailyVibeEntry",
+      "description": "Owner-private participation record for a specific Daily Vibe date ({userId}_{YYYY-MM-DD}).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "promptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "promptDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "promptTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "answered",
+            "skipped"
+          ]
+        },
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "notePreview": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "promptId",
+        "promptDate",
+        "promptTitle",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClipDraft": {
+      "title": "ClipDraft",
+      "description": "Owner-private VibeClips Studio project draft with timeline, overlays, cover, and poll config.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "mood": {
+          "type": "string",
+          "enum": [
+            "Chill",
+            "Happy",
+            "Dreamy",
+            "Creative",
+            "Cozy",
+            "Random",
+            "Cosmic",
+            "Calm",
+            "Pastel",
+            "Mint"
+          ]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "space",
+            "followers",
+            "draft"
+          ]
+        },
+        "backdropVariant": {
+          "type": "string",
+          "enum": [
+            "none",
+            "violet-blue",
+            "mint-navy",
+            "lavender-mist"
+          ]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": [
+            "9:16",
+            "4:5",
+            "1:1",
+            "16:9"
+          ]
+        },
+        "hashtags": {
+          "type": "array"
+        },
+        "captions": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "allowComments": {
+          "type": "boolean"
+        },
+        "originalAudioVolume": {
+          "type": "number"
+        },
+        "posterUrl": {
+          "type": "string",
+          "maxLength": 500000
+        },
+        "segments": {
+          "type": "array",
+          "description": "Ordered media timeline segments with trim, crop, transition, animation, color grading, playbackRate, rotation, and flipH."
+        },
+        "textLayers": {
+          "type": "array",
+          "description": "Timed text overlay layers with textAlign, opacity, shadowStyle, rotation, letterSpacing, and uppercase."
+        },
+        "stickerLayers": {
+          "type": "array",
+          "description": "Timed sticker overlay layers across emoji, mood, decorative, and vibely packs with scale, rotation, and opacity."
+        },
+        "musicAttribution": {
+          "type": "object",
+          "description": "Audio track attribution, fadeInSeconds, fadeOutSeconds, and duckOriginalAudio."
+        },
+        "pollConfig": {
+          "type": "object"
+        },
+        "coverOverlay": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "mood",
+        "aspectRatio",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClipPoll": {
+      "title": "ClipPoll",
+      "description": "Interactive poll sticker attached to a published VibeClip.",
+      "type": "object",
+      "properties": {
+        "clipId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "options": {
+          "type": "array"
+        },
+        "counts": {
+          "type": "object"
+        },
+        "totalVotes": {
+          "type": "number"
+        },
+        "styleVariant": {
+          "type": "string",
+          "enum": [
+            "glass",
+            "solid",
+            "neon-border",
+            "minimal"
+          ]
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": [
+            "violet",
+            "blue",
+            "mint",
+            "lavender"
+          ]
+        },
+        "customBgHex": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "customAccentHex": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "customTextHex": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "cardOpacity": {
+          "type": "number"
+        },
+        "cardRadius": {
+          "type": "string",
+          "enum": [
+            "soft",
+            "sharp",
+            "pill"
+          ]
+        },
+        "showResultsAlways": {
+          "type": "boolean"
+        },
+        "posX": {
+          "type": "number"
+        },
+        "posY": {
+          "type": "number"
+        },
+        "startTime": {
+          "type": "number"
+        },
+        "endTime": {
+          "type": "number"
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": [
+            "active",
+            "limited",
+            "hidden"
+          ]
+        },
+        "sensitiveReason": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "moderatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "moderatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "clipId",
+        "authorId",
+        "question",
+        "options",
+        "counts",
+        "totalVotes",
+        "styleVariant",
+        "accentColor",
+        "posX",
+        "posY",
+        "startTime",
+        "endTime",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClipPollVote": {
+      "title": "ClipPollVote",
+      "description": "Single immutable viewer vote on a VibeClip poll ({pollId}_{userId}).",
+      "type": "object",
+      "properties": {
+        "pollId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clipId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "optionId": {
+          "type": "string",
+          "enum": [
+            "opt_0",
+            "opt_1",
+            "opt_2",
+            "opt_3"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "pollId",
+        "clipId",
+        "userId",
+        "optionId",
+        "createdAt"
+      ]
+    },
+    "VibeMoment": {
+      "title": "VibeMoment",
+      "description": "Vibely short creative moment card with optional timed visibility, stickers, custom colors, creative backdrops, and granular audience control.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "authorHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 28
+        },
+        "authorAvatarUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "authorAvatarPreset": {
+          "type": "string",
+          "enum": [
+            "orbital-violet",
+            "mint-horizon",
+            "pastel-aura",
+            "lavender-prism",
+            "deep-navy",
+            "solar-mint"
+          ]
+        },
+        "mediaKind": {
+          "type": "string",
+          "enum": [
+            "text",
+            "photo",
+            "video"
+          ]
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 580000
+        },
+        "posterUrl": {
+          "type": "string",
+          "maxLength": 500000
+        },
+        "storagePath": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "textColor": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "creativeBg": {
+          "type": "string",
+          "enum": [
+            "midnight-aurora",
+            "violet-silk",
+            "mint-horizon",
+            "pastel-cloud",
+            "lavender-paper",
+            "eclipse-grid"
+          ]
+        },
+        "mood": {
+          "type": "string",
+          "enum": [
+            "Chill",
+            "Happy",
+            "Dreamy",
+            "Creative",
+            "Cozy",
+            "Random",
+            "Cosmic",
+            "Calm",
+            "Pastel",
+            "Mint"
+          ]
+        },
+        "stickers": {
+          "type": "array"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "space",
+            "followers",
+            "selected",
+            "draft"
+          ]
+        },
+        "previousVisibility": {
+          "type": "string",
+          "enum": [
+            "space",
+            "followers",
+            "selected",
+            "draft"
+          ]
+        },
+        "audienceUids": {
+          "type": "array"
+        },
+        "durationPreset": {
+          "type": "string",
+          "enum": [
+            "none",
+            "6h",
+            "12h",
+            "24h",
+            "48h"
+          ]
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "linkedPostId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": [
+            "active",
+            "limited",
+            "hidden"
+          ]
+        },
+        "sensitiveReason": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "moderatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "moderatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "mediaKind",
+        "textColor",
+        "creativeBg",
+        "mood",
+        "visibility",
+        "durationPreset",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MomentLike": {
+      "title": "MomentLike",
+      "description": "Deterministic VibeMoment heart like keyed as {momentId}_{userId}, readable by the liker and moment owner.",
+      "type": "object",
+      "properties": {
+        "momentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "momentAuthorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "likerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "likerHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 28
+        },
+        "likerAvatarUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "likerAvatarPreset": {
+          "type": "string",
+          "enum": [
+            "orbital-violet",
+            "mint-horizon",
+            "pastel-aura",
+            "lavender-prism",
+            "deep-navy",
+            "solar-mint"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "momentId",
+        "momentAuthorId",
+        "userId",
+        "likerName",
+        "likerHandle",
+        "createdAt"
+      ]
+    },
+    "VoiceCall": {
+      "title": "VoiceCall",
+      "description": "Encrypted 1:1 WebRTC voice call signaling session scoped to two verified participants.",
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "calleeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participantIds": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string"
+          }
+        },
+        "callerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "callerAvatarUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "callerAvatarPreset": {
+          "type": "string",
+          "enum": [
+            "orbital-violet",
+            "mint-horizon",
+            "pastel-aura",
+            "lavender-prism",
+            "deep-navy",
+            "solar-mint"
+          ]
+        },
+        "calleeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "calleeAvatarUrl": {
+          "type": "string",
+          "maxLength": 220000
+        },
+        "calleeAvatarPreset": {
+          "type": "string",
+          "enum": [
+            "orbital-violet",
+            "mint-horizon",
+            "pastel-aura",
+            "lavender-prism",
+            "deep-navy",
+            "solar-mint"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ringing",
+            "active",
+            "ended",
+            "declined",
+            "missed"
+          ]
+        },
+        "offerSdp": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 32000
+        },
+        "answerSdp": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 32000
+        },
+        "callerFingerprint": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "calleeFingerprint": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "endedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "conversationId",
+        "callerId",
+        "calleeId",
+        "participantIds",
+        "callerName",
+        "calleeName",
+        "status",
+        "offerSdp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VoiceCallCandidate": {
+      "title": "VoiceCallCandidate",
+      "description": "WebRTC ICE trickle candidate for a 1:1 voice call session.",
+      "type": "object",
+      "properties": {
+        "callId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "caller",
+            "callee"
+          ]
+        },
+        "candidate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "sdpMid": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "sdpMLineIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "callId",
+        "senderId",
+        "recipientId",
+        "role",
+        "candidate",
+        "createdAt"
+      ]
+    },
+    "PremiumSubscription": {
+      "title": "PremiumSubscription",
+      "description": "Owner-private Vibely Premium subscription record verified by backend payment provider or audited admin test grant.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planId": {
+          "type": "string",
+          "enum": [
+            "monthly",
+            "quarterly",
+            "yearly"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "none",
+            "active",
+            "cancelled",
+            "expired"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "stripe",
+            "admin_test",
+            "trial"
+          ]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": [
+            "paid",
+            "pending",
+            "failed",
+            "refunded",
+            "test_grant",
+            "trial"
+          ]
+        },
+        "providerTransactionId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "PLN"
+          ]
+        },
+        "amountGrosze": {
+          "type": "integer"
+        },
+        "autoRenew": {
+          "type": "boolean"
+        },
+        "stripeSessionId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "stripeCustomerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "stripeSubscriptionId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "receiptSignature": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "grantedByAdminId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "grantReason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cancelledAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "planId",
+        "status",
+        "provider",
+        "currency",
+        "amountGrosze",
+        "autoRenew",
+        "startedAt",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PremiumPayment": {
+      "title": "PremiumPayment",
+      "description": "Immutable Vibely Premium billing receipt linked to a verified Stripe checkout session or admin grant.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planId": {
+          "type": "string",
+          "enum": [
+            "monthly",
+            "quarterly",
+            "yearly"
+          ]
+        },
+        "amountGrosze": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "PLN"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "stripe",
+            "admin_test",
+            "trial"
+          ]
+        },
+        "stripeSessionId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 160
+        },
+        "providerTransactionId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "failureReason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "paid",
+            "refunded",
+            "failed"
+          ]
+        },
+        "periodStart": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "periodEnd": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "planId",
+        "amountGrosze",
+        "currency",
+        "provider",
+        "stripeSessionId",
+        "status",
+        "periodStart",
+        "periodEnd",
+        "createdAt"
+      ]
+    },
+    "PremiumCatalogItem": {
+      "title": "PremiumCatalogItem",
+      "description": "Admin-managed custom frame, background, or theme available in the Premium Gallery.",
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "frame",
+            "background",
+            "theme"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 220
+        },
+        "primaryHex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "secondaryHex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "previewImageUrl": {
+          "type": "string",
+          "maxLength": 450000
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "category",
+        "name",
+        "description",
+        "primaryHex",
+        "active",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PremiumPaymentError": {
+      "title": "PremiumPaymentError",
+      "description": "Recorded Stripe payment verification or renewal failure event.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "planId": {
+          "type": "string",
+          "enum": [
+            "monthly",
+            "quarterly",
+            "yearly"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "stripe"
+          ]
+        },
+        "stripeSessionId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "errorCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "provider",
+        "errorCode",
+        "errorMessage",
+        "createdAt"
+      ]
+    },
+    "PremiumEmailLog": {
+      "title": "PremiumEmailLog",
+      "description": "Immutable transactional email delivery audit log for Vibely Premium purchases and trial reminders.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "purchase_success",
+            "trial_started",
+            "trial_ending_soon",
+            "subscription_renewed",
+            "subscription_cancelled",
+            "payment_failed",
+            "test_preview"
+          ]
+        },
+        "planId": {
+          "type": "string",
+          "enum": [
+            "monthly",
+            "quarterly",
+            "yearly"
+          ]
+        },
+        "recipientMasked": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "resend",
+            "smtp",
+            "none"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "sent",
+            "skipped_unconfigured",
+            "failed"
+          ]
+        },
+        "providerMessageId": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "errorMessage": {
+          "type": "string",
+          "maxLength": 340
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "eventType",
+        "recipientMasked",
+        "subject",
+        "provider",
+        "status",
+        "createdAt"
+      ]
+    },
+    "PremiumPayoutConfig": {
+      "title": "PremiumPayoutConfig",
+      "description": "Admin-managed Stripe payout routing configuration (direct to platform account or routed via Stripe Connect acct_... ID). Contains no secret keys or PII.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "connect"
+          ]
+        },
+        "destinationAccountId": {
+          "type": "string",
+          "pattern": "^acct_[a-zA-Z0-9]{8,64}$"
+        },
+        "applicationFeePercent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "mode",
+        "applicationFeePercent",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "OutboundMail": {
+      "title": "OutboundMail",
+      "description": "Admin-only outbound email queue and delivery log compatible with Firebase Trigger Email from Firestore extension.",
+      "type": "object",
+      "properties": {
+        "to": {
+          "description": "Single email string or array of recipient email addresses.",
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "cc": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "bcc": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "replyTo": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "from": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "message": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 40000
+            },
+            "html": {
+              "type": "string",
+              "maxLength": 80000
+            }
+          },
+          "required": [
+            "subject"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "sent",
+            "skipped_unconfigured",
+            "failed"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "resend",
+            "smtp",
+            "firebase_extension",
+            "none"
+          ]
+        },
+        "providerMessageId": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "errorMessage": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "useBrandedTemplate": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "delivery": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "PROCESSING",
+                "SUCCESS",
+                "ERROR",
+                "RETRY"
+              ]
+            },
+            "attempts": {
+              "type": "number"
+            },
+            "startTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "endTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "error": {
+              "type": "string",
+              "maxLength": 400
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "to",
+        "message"
+      ]
+    },
+    "Circle": {
+      "title": "Circle",
+      "description": "Public, private, or hidden VibeCircle community group.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "privacy": {
+          "type": "string"
+        },
+        "accentColor": {
+          "type": "string"
+        },
+        "avatarUrl": {
+          "type": "string"
+        },
+        "bannerUrl": {
+          "type": "string"
+        },
+        "memberLimit": {
+          "type": "number"
+        },
+        "membersCount": {
+          "type": "number"
+        },
+        "postsCount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "showOnMemberProfiles": {
+          "type": "boolean"
+        },
+        "ownerId": {
+          "type": "string"
+        },
+        "lastActivityAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "privacy",
+        "ownerId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CircleMember": {
+      "title": "CircleMember",
+      "description": "Membership record keyed as {circleId}_{uid}.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "warningsCount": {
+          "type": "number"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "notificationsMuted": {
+          "type": "boolean"
+        },
+        "notificationLevel": {
+          "type": "string"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "uid",
+        "role",
+        "status",
+        "joinedAt"
+      ]
+    },
+    "CircleInvitation": {
+      "title": "CircleInvitation",
+      "description": "Expiring, single-use, or limited-use group invite code.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "maxUses": {
+          "type": "number"
+        },
+        "usesCount": {
+          "type": "number"
+        },
+        "singleUse": {
+          "type": "boolean"
+        },
+        "revoked": {
+          "type": "boolean"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "code",
+        "createdBy",
+        "maxUses",
+        "usesCount",
+        "revoked",
+        "createdAt"
+      ]
+    },
+    "CircleJoinRequest": {
+      "title": "CircleJoinRequest",
+      "description": "Pending join request keyed as {circleId}_{uid}.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "uid",
+        "status",
+        "createdAt"
+      ]
+    },
+    "CircleChannel": {
+      "title": "CircleChannel",
+      "description": "Thematic discussion channel within a group.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "visibility": {
+          "type": "string"
+        },
+        "postingPolicy": {
+          "type": "string"
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "circleId",
+        "slug",
+        "name",
+        "type",
+        "visibility",
+        "postingPolicy"
+      ]
+    },
+    "CircleMessage": {
+      "title": "CircleMessage",
+      "description": "Channel chat message protected by Auth + Firestore Rules + TLS.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "channelId": {
+          "type": "string"
+        },
+        "senderId": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "mediaUrl": {
+          "type": "string"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "edited": {
+          "type": "boolean"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "channelId",
+        "senderId",
+        "text",
+        "createdAt"
+      ]
+    },
+    "CirclePost": {
+      "title": "CirclePost",
+      "description": "Group feed publication.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "authorId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "likesCount": {
+          "type": "number"
+        },
+        "commentsCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "authorId",
+        "type",
+        "content",
+        "createdAt"
+      ]
+    },
+    "CircleComment": {
+      "title": "CircleComment",
+      "description": "Comment or reply on a group post or album item.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "postId": {
+          "type": "string"
+        },
+        "authorId": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "parentCommentId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "postId",
+        "authorId",
+        "text",
+        "createdAt"
+      ]
+    },
+    "CircleAlbum": {
+      "title": "CircleAlbum",
+      "description": "Thematic shared photo/video sub-album.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "itemsCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "name",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "CircleMedia": {
+      "title": "CircleMedia",
+      "description": "Shared photo or video item inside a group album.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "albumId": {
+          "type": "string"
+        },
+        "authorId": {
+          "type": "string"
+        },
+        "mediaUrl": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "allowDownload": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "albumId",
+        "authorId",
+        "mediaUrl",
+        "mediaType",
+        "createdAt"
+      ]
+    },
+    "CirclePoll": {
+      "title": "CirclePoll",
+      "description": "Single- or multi-choice group poll.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "authorId": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "allowMultiple": {
+          "type": "boolean"
+        },
+        "anonymous": {
+          "type": "boolean"
+        },
+        "closed": {
+          "type": "boolean"
+        },
+        "totalVotes": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "authorId",
+        "question",
+        "totalVotes",
+        "createdAt"
+      ]
+    },
+    "CircleVote": {
+      "title": "CircleVote",
+      "description": "Immutable vote lock keyed as {pollId}_{uid}.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "pollId": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "string"
+        },
+        "optionIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "pollId",
+        "uid",
+        "optionIds",
+        "createdAt"
+      ]
+    },
+    "CircleEvent": {
+      "title": "CircleEvent",
+      "description": "Group event with RSVP and manual optional location text.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "authorId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "startsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "locationText": {
+          "type": "string"
+        },
+        "cancelled": {
+          "type": "boolean"
+        },
+        "goingCount": {
+          "type": "number"
+        },
+        "maybeCount": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "circleId",
+        "authorId",
+        "title",
+        "startsAt"
+      ]
+    },
+    "CircleNotification": {
+      "title": "CircleNotification",
+      "description": "In-module notification for group activity.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "recipientId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "recipientId",
+        "actorId",
+        "type",
+        "title",
+        "read",
+        "createdAt"
+      ]
+    },
+    "CircleReport": {
+      "title": "CircleReport",
+      "description": "Moderation report filed inside a group.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "reporterId": {
+          "type": "string"
+        },
+        "targetType": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "reporterId",
+        "targetType",
+        "targetId",
+        "reason",
+        "status",
+        "createdAt"
+      ]
+    },
+    "CircleAuditLog": {
+      "title": "CircleAuditLog",
+      "description": "Immutable audit log for group role and moderation events.",
+      "type": "object",
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "actorRole": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "circleId",
+        "actorId",
+        "actorRole",
+        "action",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "UserProfileExtended": {
+      "title": "UserProfileExtended",
+      "description": "Extended Vibely Profile 2.0 customization, layout, creator mode, and public-opted-in metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "coverUrl": { "type": "string" },
+        "coverOffsetY": { "type": "number" },
+        "coverZoom": { "type": "number" },
+        "animatedCover": { "type": "boolean" },
+        "pronouns": { "type": "string", "maxLength": 40 },
+        "website": { "type": "string", "maxLength": 240 },
+        "interests": { "type": "array", "items": { "type": "string" } },
+        "favoriteCategories": { "type": "array", "items": { "type": "string" } },
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "favoriteMusic": { "type": "string", "maxLength": 140 },
+        "currentlyPlaying": { "type": "string", "maxLength": 140 },
+        "currentlyPlayingOptIn": { "type": "boolean" },
+        "favoriteGames": { "type": "array", "items": { "type": "string" } },
+        "dailyQuote": { "type": "string", "maxLength": 240 },
+        "socialLinks": { "type": "array", "items": { "type": "object" } },
+        "showAvailability": { "type": "boolean" },
+        "showCircleCount": { "type": "boolean" },
+        "activeThemeId": { "type": "string" },
+        "customAccentHex": { "type": "string" },
+        "cardStyle": { "type": "string", "enum": ["glass", "solid", "outline", "minimal"] },
+        "buttonStyle": { "type": "string", "enum": ["rounded", "pill", "sharp"] },
+        "fontStyle": { "type": "string", "enum": ["sans", "display", "serif", "mono"] },
+        "sectionOrder": { "type": "array", "items": { "type": "string" } },
+        "pinnedPostIds": { "type": "array", "items": { "type": "string" } },
+        "pinnedClipIds": { "type": "array", "items": { "type": "string" } },
+        "pinnedAchievementIds": { "type": "array", "items": { "type": "string" } },
+        "momentHighlights": { "type": "array", "items": { "type": "object" } },
+        "widgets": { "type": "array", "items": { "type": "object" } },
+        "creatorMode": { "type": "object" },
+        "privacy": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid"]
+    },
+    "ProfileSettings": {
+      "title": "ProfileSettings",
+      "description": "Owner-private Profile 2.0 settings including business email and field privacy overrides.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "businessEmail": { "type": "string" },
+        "privacy": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid"]
+    },
+    "ProfileTheme": {
+      "title": "ProfileTheme",
+      "description": "Saved custom profile theme preset metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "themeId": { "type": "string" },
+        "customAccentHex": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "themeId"]
+    },
+    "ProfileWidget": {
+      "title": "ProfileWidget",
+      "description": "Configurable Profile 2.0 widget item.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "visible": { "type": "boolean" },
+        "privacy": { "type": "string", "enum": ["public", "followers", "private"] },
+        "order": { "type": "number" }
+      },
+      "required": ["uid", "type"]
+    },
+    "ProfileAchievements": {
+      "title": "ProfileAchievements",
+      "description": "Server-evaluated achievements and badges unlocked by real Vibely activity.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "unlocked": { "type": "array", "items": { "type": "object" } },
+        "evaluatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid"]
+    },
+    "ProfileVisit": {
+      "title": "ProfileVisit",
+      "description": "Deduplicated daily profile visit or link-click event readable only by the profile owner or visitor.",
+      "type": "object",
+      "properties": {
+        "profileUid": { "type": "string" },
+        "visitorId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "kind": { "type": "string", "enum": ["visit", "link_click"] },
+        "linkTarget": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["profileUid", "visitorId", "dateKey", "kind"]
+    },
+    "ProfileAnalytics": {
+      "title": "ProfileAnalytics",
+      "description": "Owner-private cached Profile 2.0 analytics rollup across 7/30/90 day windows.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "totalViews": { "type": "number" },
+        "totalLinkClicks": { "type": "number" },
+        "daily": { "type": "array", "items": { "type": "object" } },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid"]
+    },
+    "UserSocialLink": {
+      "title": "UserSocialLink",
+      "description": "Normalized social link entry for Profile 2.0.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "platform": { "type": "string" },
+        "label": { "type": "string" },
+        "url": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["uid", "url"]
+    }
+  },
+  "firestore": {
+    "/usernames/{handleId}": {
+      "schema": {
+        "$ref": "#/entities/UsernameClaim"
+      },
+      "description": "Unique lowercase @handle reservation index."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserPublicProfile"
+      },
+      "description": "Public creator profiles (no PII or passwords)."
+    },
+    "/moderators/{moderatorId}": {
+      "schema": {
+        "$ref": "#/entities/ModeratorRole"
+      },
+      "description": "Admin-assigned moderator role records verified server-side by security rules."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/ModeratorRole"
+      },
+      "description": "Administrator registry verified server-side by security rules."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateInfo"
+      },
+      "description": "Owner-only private user contact metadata."
+    },
+    "/posts/{postId}": {
+      "schema": {
+        "$ref": "#/entities/Post"
+      },
+      "description": "Vibely posts with visibility and moderation controls."
+    },
+    "/comments/{commentId}": {
+      "schema": {
+        "$ref": "#/entities/Comment"
+      },
+      "description": "Comments linked to posts."
+    },
+    "/likes/{likeId}": {
+      "schema": {
+        "$ref": "#/entities/Like"
+      },
+      "description": "Post likes keyed deterministically as {postId}_{userId}."
+    },
+    "/follows/{followId}": {
+      "schema": {
+        "$ref": "#/entities/Follow"
+      },
+      "description": "Follow graph edges keyed as {followerId}_{targetUserId}."
+    },
+    "/followRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/FollowRequest"
+      },
+      "description": "Pending and resolved follow requests."
+    },
+    "/notifications/{notificationId}": {
+      "schema": {
+        "$ref": "#/entities/Notification"
+      },
+      "description": "Recipient-private notifications."
+    },
+    "/savedPosts/{savedId}": {
+      "schema": {
+        "$ref": "#/entities/SavedPost"
+      },
+      "description": "Owner-private bookmarked posts keyed as {userId}_{postId}."
+    },
+    "/collections/{collectionId}": {
+      "schema": {
+        "$ref": "#/entities/Collection"
+      },
+      "description": "User-curated collections (private or space)."
+    },
+    "/clips/{clipId}": {
+      "schema": {
+        "$ref": "#/entities/Clip"
+      },
+      "description": "VibeClips 9:16 vertical media entries."
+    },
+    "/clipVotes/{voteId}": {
+      "schema": {
+        "$ref": "#/entities/ClipVote"
+      },
+      "description": "Deterministic VibeClip votes keyed as {clipId}_{userId}."
+    },
+    "/clipComments/{commentId}": {
+      "schema": {
+        "$ref": "#/entities/ClipComment"
+      },
+      "description": "Comments and replies linked to VibeClips."
+    },
+    "/savedClips/{savedId}": {
+      "schema": {
+        "$ref": "#/entities/SavedClip"
+      },
+      "description": "Owner-private bookmarked VibeClips keyed as {userId}_{clipId}."
+    },
+    "/conversations/{conversationId}": {
+      "schema": {
+        "$ref": "#/entities/Conversation"
+      },
+      "description": "Private 2-participant conversation metadata."
+    },
+    "/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/Message"
+      },
+      "description": "End-to-end encrypted direct messages strictly scoped to conversation participants."
+    },
+    "/chatKeys/{userId}": {
+      "schema": {
+        "$ref": "#/entities/ChatKey"
+      },
+      "description": "Verified users' public ECDH P-256 identity keys for end-to-end encrypted private chats."
+    },
+    "/chatPresence/{userId}": {
+      "schema": {
+        "$ref": "#/entities/ChatPresence"
+      },
+      "description": "User online status, last seen timestamp, and active typing conversation state."
+    },
+    "/pushTokens/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PushToken"
+      },
+      "description": "Owner-only FCM push notification registration token."
+    },
+    "/reports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/Report"
+      },
+      "description": "Private abuse reports readable only by reporter or verified moderators/admins."
+    },
+    "/reportLocks/{lockId}": {
+      "schema": {
+        "$ref": "#/entities/ReportLock"
+      },
+      "description": "Anti-abuse duplicate report locks keyed as {reporterId}_{targetType}_{targetId}."
+    },
+    "/moderation/{moderationId}": {
+      "schema": {
+        "$ref": "#/entities/ModerationAction"
+      },
+      "description": "Moderator and admin audit log."
+    },
+    "/adminLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/AdminLog"
+      },
+      "description": "Append-only administrative governance and moderation audit trail."
+    },
+    "/userSettings/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSettings"
+      },
+      "description": "Owner-only application, privacy, and youth safety settings."
+    },
+    "/blockedUsers/{blockId}": {
+      "schema": {
+        "$ref": "#/entities/BlockedUser"
+      },
+      "description": "User block relationships keyed deterministically as {blockerId}_{blockedUserId}."
+    },
+    "/dailyVibeEntries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/DailyVibeEntry"
+      },
+      "description": "Owner-only Daily Vibe responses and skipped entries keyed as {userId}_{YYYY-MM-DD}."
+    },
+    "/clipDrafts/{draftId}": {
+      "schema": {
+        "$ref": "#/entities/ClipDraft"
+      },
+      "description": "Owner-only VibeClips Studio saved project drafts."
+    },
+    "/clipPolls/{pollId}": {
+      "schema": {
+        "$ref": "#/entities/ClipPoll"
+      },
+      "description": "Interactive polls attached to VibeClips with creator self-vote prevention and moderation."
+    },
+    "/clipPollVotes/{voteId}": {
+      "schema": {
+        "$ref": "#/entities/ClipPollVote"
+      },
+      "description": "Deterministic immutable viewer votes keyed as {pollId}_{userId}."
+    },
+    "/moments/{momentId}": {
+      "schema": {
+        "$ref": "#/entities/VibeMoment"
+      },
+      "description": "VibeMoments creative snapshots and short videos with optional expiration and audience circle controls."
+    },
+    "/momentLikes/{likeId}": {
+      "schema": {
+        "$ref": "#/entities/MomentLike"
+      },
+      "description": "VibeMoment heart likes keyed deterministically as {momentId}_{userId}."
+    },
+    "/voiceCalls/{callId}": {
+      "schema": {
+        "$ref": "#/entities/VoiceCall"
+      },
+      "description": "Encrypted 1:1 WebRTC voice call signaling sessions."
+    },
+    "/voiceCalls/{callId}/candidates/{candidateId}": {
+      "schema": {
+        "$ref": "#/entities/VoiceCallCandidate"
+      },
+      "description": "WebRTC trickle ICE candidates scoped to call participants."
+    },
+    "/subscriptions/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PremiumSubscription"
+      },
+      "description": "Owner-private Vibely Premium subscription state verified against Stripe Checkout."
+    },
+    "/subscriptions/{userId}/payments/{paymentId}": {
+      "schema": {
+        "$ref": "#/entities/PremiumPayment"
+      },
+      "description": "Immutable owner-private Vibely Premium payment receipt ledger."
+    },
+    "/premiumCatalog/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/PremiumCatalogItem"
+      },
+      "description": "Admin-managed custom frames, backgrounds, and themes for the Premium Gallery."
+    },
+    "/premiumPaymentErrors/{errorId}": {
+      "schema": {
+        "$ref": "#/entities/PremiumPaymentError"
+      },
+      "description": "Payment verification failure events readable by owner or administrator."
+    },
+    "/premiumEmailLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/PremiumEmailLog"
+      },
+      "description": "Transactional email audit logs for Premium subscribers readable by owner or administrator."
+    },
+    "/premiumConfig/{docId}": {
+      "schema": {
+        "$ref": "#/entities/PremiumPayoutConfig"
+      },
+      "description": "Stripe payout routing config (direct or Stripe Connect destination account ID)."
+    },
+    "/mail/{mailId}": {
+      "schema": {
+        "$ref": "#/entities/OutboundMail"
+      },
+      "description": "Admin-only outbound email queue and logs compatible with Firebase Trigger Email from Firestore extension."
+    },
+    "/circles/{circleId}": {
+      "schema": {
+        "$ref": "#/entities/Circle"
+      },
+      "description": "VibeCircle group metadata and privacy settings."
+    },
+    "/circleMembers/{memberId}": {
+      "schema": {
+        "$ref": "#/entities/CircleMember"
+      },
+      "description": "Group memberships keyed as {circleId}_{uid}."
+    },
+    "/circleInvitations/{inviteId}": {
+      "schema": {
+        "$ref": "#/entities/CircleInvitation"
+      },
+      "description": "Invite codes and direct invitations for VibeCircle groups."
+    },
+    "/circleJoinRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/CircleJoinRequest"
+      },
+      "description": "Pending join requests for private VibeCircle groups."
+    },
+    "/circleChannels/{channelId}": {
+      "schema": {
+        "$ref": "#/entities/CircleChannel"
+      },
+      "description": "Channels within a VibeCircle group."
+    },
+    "/circleMessages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/CircleMessage"
+      },
+      "description": "Group chat messages secured by Auth + Rules + TLS."
+    },
+    "/circlePosts/{postId}": {
+      "schema": {
+        "$ref": "#/entities/CirclePost"
+      },
+      "description": "Group feed posts."
+    },
+    "/circleComments/{commentId}": {
+      "schema": {
+        "$ref": "#/entities/CircleComment"
+      },
+      "description": "Comments and replies on group posts/media."
+    },
+    "/circleAlbums/{albumId}": {
+      "schema": {
+        "$ref": "#/entities/CircleAlbum"
+      },
+      "description": "Shared thematic photo/video albums."
+    },
+    "/circleMedia/{mediaId}": {
+      "schema": {
+        "$ref": "#/entities/CircleMedia"
+      },
+      "description": "Media items stored in shared group albums."
+    },
+    "/circlePolls/{pollId}": {
+      "schema": {
+        "$ref": "#/entities/CirclePoll"
+      },
+      "description": "Group polls with live aggregated counts."
+    },
+    "/circleVotes/{voteId}": {
+      "schema": {
+        "$ref": "#/entities/CircleVote"
+      },
+      "description": "Immutable vote locks keyed as {pollId}_{uid}."
+    },
+    "/circleEvents/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/CircleEvent"
+      },
+      "description": "Group events with RSVP and optional manual location text."
+    },
+    "/circleNotifications/{notificationId}": {
+      "schema": {
+        "$ref": "#/entities/CircleNotification"
+      },
+      "description": "Group-scoped notifications."
+    },
+    "/circleReports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/CircleReport"
+      },
+      "description": "Group safety and moderation reports."
+    },
+    "/circleAuditLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/CircleAuditLog"
+      },
+      "description": "Immutable group moderation and administration audit logs."
+    },
+    "/userProfiles/{uid}": {
+      "schema": {
+        "$ref": "#/entities/UserProfileExtended"
+      },
+      "description": "Extended Profile 2.0 customization, layout, widgets, and creator mode data."
+    },
+    "/profileSettings/{uid}": {
+      "schema": {
+        "$ref": "#/entities/ProfileSettings"
+      },
+      "description": "Owner-private Profile 2.0 settings and sensitive contact fields."
+    },
+    "/profileThemes/{themeId}": {
+      "schema": {
+        "$ref": "#/entities/ProfileTheme"
+      },
+      "description": "Saved Profile 2.0 custom theme presets."
+    },
+    "/profileWidgets/{widgetId}": {
+      "schema": {
+        "$ref": "#/entities/ProfileWidget"
+      },
+      "description": "Profile 2.0 widget items."
+    },
+    "/profileAchievements/{uid}": {
+      "schema": {
+        "$ref": "#/entities/ProfileAchievements"
+      },
+      "description": "Server-evaluated Profile 2.0 achievements and levels."
+    },
+    "/profileVisits/{visitId}": {
+      "schema": {
+        "$ref": "#/entities/ProfileVisit"
+      },
+      "description": "Daily deduplicated visit and link-click events for private profile analytics."
+    },
+    "/profileAnalytics/{uid}": {
+      "schema": {
+        "$ref": "#/entities/ProfileAnalytics"
+      },
+      "description": "Owner-private cached Profile 2.0 analytics snapshots."
+    },
+    "/userSocialLinks/{linkId}": {
+      "schema": {
+        "$ref": "#/entities/UserSocialLink"
+      },
+      "description": "Normalized external social links for Profile 2.0."
+    }
+  }
+}

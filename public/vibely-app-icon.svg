@@ -1,0 +1,30 @@
+<svg width="512" height="512" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="vs-icon-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141D3A" />
+      <stop offset="55%" stop-color="#0B1124" />
+      <stop offset="100%" stop-color="#070B16" />
+    </linearGradient>
+    <radialGradient id="vs-icon-aura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(22 18) rotate(45) scale(44)">
+      <stop offset="0%" stop-color="#6D4AFF" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#8CC8FF" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="vs-icon-orbit" x1="10" y1="18" x2="54" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6D4AFF" />
+      <stop offset="50%" stop-color="#8CC8FF" />
+      <stop offset="100%" stop-color="#6EE7B7" />
+    </linearGradient>
+    <linearGradient id="vs-icon-node" x1="44" y1="15" x2="51" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B8A9FF" />
+      <stop offset="100%" stop-color="#6EE7B7" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#vs-icon-bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#vs-icon-aura)" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="15.5" stroke="rgba(184,169,255,0.24)" />
+  <rect x="3.5" y="3.5" width="57" height="57" rx="14.5" stroke="rgba(255,255,255,0.06)" />
+  <ellipse cx="32" cy="32" rx="21.5" ry="11.5" transform="rotate(-24 32 32)" stroke="url(#vs-icon-orbit)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="90 20" />
+  <path d="M21 23L30.1 41.4C30.9 43.1 33.1 43.1 33.9 41.4L43 23" stroke="#F8FAFC" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="47.5" cy="18.5" r="3.2" fill="url(#vs-icon-node)" />
+</svg>

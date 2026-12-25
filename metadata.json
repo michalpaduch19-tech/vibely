@@ -1,0 +1,8 @@
+{
+  "name": "VibeSpace",
+  "description": "VibeSpace — Find your vibe. Nowoczesna aplikacja społecznościowa z architekturą gotową pod integrację Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

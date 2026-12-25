@@ -1,0 +1,22 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="vs-fav-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131B36" />
+      <stop offset="100%" stop-color="#070B16" />
+    </linearGradient>
+    <linearGradient id="vs-fav-orbit" x1="11" y1="18" x2="53" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6D4AFF" />
+      <stop offset="50%" stop-color="#8CC8FF" />
+      <stop offset="100%" stop-color="#6EE7B7" />
+    </linearGradient>
+    <linearGradient id="vs-fav-node" x1="44" y1="15" x2="51" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B8A9FF" />
+      <stop offset="100%" stop-color="#6EE7B7" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#vs-fav-bg)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="rgba(184,169,255,0.28)" stroke-width="1.5" />
+  <ellipse cx="32" cy="32" rx="21" ry="11.5" transform="rotate(-24 32 32)" stroke="url(#vs-fav-orbit)" stroke-width="3.1" stroke-linecap="round" stroke-dasharray="88 18" />
+  <path d="M21 23L30.1 41.4C30.9 43.1 33.1 43.1 33.9 41.4L43 23" stroke="#F8FAFC" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="47.5" cy="18.5" r="3.4" fill="url(#vs-fav-node)" />
+</svg>
