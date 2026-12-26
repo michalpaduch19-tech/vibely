@@ -758,7 +758,7 @@ export function PollsCaptionsCoverPanel({
 
       try {
         const rec = new Ctor();
-        rec.lang = isPl ? 'pl-PL' : 'en-US';
+        rec.lang = t.time.locale || (typeof navigator !== 'undefined' && navigator.language) || 'en-GB';
         rec.continuous = true;
         rec.interimResults = true;
         rec.onresult = (ev) => {

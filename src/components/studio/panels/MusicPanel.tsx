@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { sanitizeSafeHref } from '../../../utils/safeUrl';
 import {
   AlertCircle,
   Check,
@@ -196,21 +197,21 @@ const TrackRow = memo(function TrackRow({
               {isPl ? 'Pełny utwór (2–3 min)' : 'Full track (2–3 min)'}
             </span>
           ) : track.source === 'spotify' ? (
-            <span className="text-[10px] font-semibold text-[#1DB954]">
-              Spotify {canPlay ? (isPl ? '· loop 2–3 min' : '· loop 2–3 min') : ''}
+            <span className="text-[10px] font-semibold text-[#20D6C7]">
+              {isPl ? 'Katalog muzyczny' : 'Music catalog'}
             </span>
           ) : canPlay ? (
             <span className="text-[10px] font-semibold text-[#8B5CF6]">
-              {isPl ? 'Loop 2–3 min' : 'Loop 2–3 min'}
+              {isPl ? 'Gotowe do użycia' : 'Ready to use'}
             </span>
           ) : (
             <span className="text-[10px] font-semibold text-amber-400">
               {isPl ? 'Brak podglądu' : 'No preview'}
             </span>
           )}
-          {track.spotifyUrl && (
+          {sanitizeSafeHref(track.spotifyUrl) && (
             <a
-              href={track.spotifyUrl}
+              href={sanitizeSafeHref(track.spotifyUrl)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
@@ -288,9 +289,12 @@ export function MusicPanel({
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [loadingList, setLoadingList] = useState(true);
   const [spotifyConfigured, setSpotifyConfigured] = useState(false);
-  const [activeProvider, setActiveProvider] = useState('Spotify');
+  const [activeProvider, setActiveProvider] = useState('Biblioteka audio');
   const [catalogTracks, setCatalogTracks] = useState<LicensedMusicTrack[]>([]);
   const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [sourceTrackDuration, setSourceTrackDuration] = useState<number>(150);
+  const [extractingVideoAudio, setExtractingVideoAudio] = useState(false);
+  const [extractError, setExtractError] = useState<string | null>(null);
 
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
   const [previewProgress, setPreviewProgress] = useState(0);
@@ -298,6 +302,7 @@ export function MusicPanel({
 
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
   const localFileInputRef = useRef<HTMLInputElement | null>(null);
+  const localVideoInputRef = useRef<HTMLInputElement | null>(null);
   const localObjectUrlsRef = useRef<string[]>([]);
 
   const musicVolume = musicAttribution?.volume ?? 0.65;
@@ -356,7 +361,7 @@ export function MusicPanel({
       if (debouncedQuery) {
         setLoadingList(true);
         setCatalogError(null);
-        const res = await searchLicensedMusicCatalog(debouncedQuery, { limit: 24, country: 'PL' });
+        const res = await searchLicensedMusicCatalog(debouncedQuery, { limit: 24 });
         setCatalogTracks(res.tracks);
         if (res.provider) setActiveProvider(res.provider);
         setSpotifyConfigured(Boolean(res.spotifyConfigured));
@@ -374,7 +379,6 @@ export function MusicPanel({
       setCatalogError(null);
       const res = await fetchMusicFeed(musicTab, {
         limit: 20,
-        country: 'PL',
         forceRefresh: opts?.forceRefresh,
       });
       setCatalogTracks(res.tracks);
@@ -492,11 +496,16 @@ export function MusicPanel({
         previewAllowed: Boolean(track.previewAllowed && track.previewUrl),
         source: track.source,
       };
+      const realDuration = Math.max(
+        5,
+        Math.min(300, Math.round(licensed.durationSeconds ?? licensed.previewDurationSeconds ?? 150))
+      );
+      setSourceTrackDuration(realDuration);
       onChangeMusicAttribution(
         buildMusicAttributionFromTrack(licensed, {
           startSeconds: 0,
           volume: musicVolume,
-          durationSeconds: Math.min(180, Math.max(120, licensed.durationSeconds ?? licensed.previewDurationSeconds ?? 150)),
+          durationSeconds: realDuration,
           fadeInSeconds: musicAttribution?.fadeInSeconds ?? 0.5,
           fadeOutSeconds: musicAttribution?.fadeOutSeconds ?? 1,
           duckOriginalAudio: musicAttribution?.duckOriginalAudio ?? true,
@@ -511,48 +520,135 @@ export function MusicPanel({
           durationSeconds: licensed.previewDurationSeconds ?? licensed.durationSeconds,
           previewUrl: track.previewUrl?.startsWith('https://') ? track.previewUrl : undefined,
           artworkUrl: track.artworkUrl,
-          sourceProvider: track.source || 'spotify',
+          sourceProvider: track.source || 'catalog',
         }).filter((tr) => !isLegacySynthTrack(tr.id))
       );
     },
     [musicAttribution?.duckOriginalAudio, musicAttribution?.fadeInSeconds, musicAttribution?.fadeOutSeconds, musicVolume, onChangeMusicAttribution]
   );
 
+  const encodeAudioBufferToWavBlob = (audioBuffer: AudioBuffer): Blob => {
+    const numChannels = Math.min(2, Math.max(1, audioBuffer.numberOfChannels));
+    const sampleRate = audioBuffer.sampleRate;
+    const length = audioBuffer.length;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataSize = length * blockAlign;
+    const buffer = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(buffer);
+
+    const writeStr = (offset: number, str: string) => {
+      for (let i = 0; i < str.length; i += 1) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    };
+
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, dataSize, true);
+
+    const channels: Float32Array[] = [];
+    for (let ch = 0; ch < numChannels; ch += 1) {
+      channels.push(audioBuffer.getChannelData(ch));
+    }
+
+    let offset = 44;
+    for (let i = 0; i < length; i += 1) {
+      for (let ch = 0; ch < numChannels; ch += 1) {
+        const sample = Math.max(-1, Math.min(1, channels[ch][i] ?? 0));
+        view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+        offset += 2;
+      }
+    }
+
+    return new Blob([buffer], { type: 'audio/wav' });
+  };
+
+  const handleImportAudioFile = (file: File, labelPrefix?: string) => {
+    const objectUrl = URL.createObjectURL(file);
+    localObjectUrlsRef.current.push(objectUrl);
+    const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+    const id = `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+    const probe = new Audio(objectUrl);
+    const pushLocal = (dur: number) => {
+      const clampedDur = Math.max(5, Math.min(300, Math.round(dur)));
+      const track: LicensedMusicTrack = {
+        id,
+        title: cleanName || (isPl ? 'Własny dźwięk' : 'Custom audio'),
+        artist:
+          labelPrefix || (isPl ? 'Plik z urządzenia' : 'Local file'),
+        license: 'Local audio',
+        attributionText: cleanName || 'Audio',
+        previewUrl: objectUrl,
+        durationSeconds: clampedDur,
+        previewDurationSeconds: clampedDur,
+        previewAllowed: true,
+        source: 'local',
+      };
+      setLocalTracks((prev) => [track, ...prev]);
+      handleSelectTrack({ ...track, previewAllowed: true });
+    };
+
+    probe.onloadedmetadata = () => {
+      const dur = Number.isFinite(probe.duration) && probe.duration > 0 ? probe.duration : 60;
+      pushLocal(dur);
+    };
+    probe.onerror = () => pushLocal(60);
+  };
+
   const handleImportLocalAudio = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     e.target.value = '';
     if (files.length === 0) return;
+    setExtractError(null);
+    files.forEach((file) => handleImportAudioFile(file));
+  };
 
-    files.forEach((file) => {
-      const objectUrl = URL.createObjectURL(file);
-      localObjectUrlsRef.current.push(objectUrl);
-      const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-      const id = `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const handleExtractAudioFromVideo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
 
-      const probe = new Audio(objectUrl);
-      const pushLocal = (dur: number) => {
-        const track: LicensedMusicTrack = {
-          id,
-          title: cleanName || (isPl ? 'Własny dźwięk' : 'Custom audio'),
-          artist: isPl ? 'Plik z urządzenia' : 'Local file',
-          license: 'Local audio',
-          attributionText: cleanName || 'Audio',
-          previewUrl: objectUrl,
-          durationSeconds: dur,
-          previewDurationSeconds: dur,
-          previewAllowed: true,
-          source: 'local',
-        };
-        setLocalTracks((prev) => [track, ...prev]);
-        handleSelectTrack({ ...track, previewAllowed: true });
-      };
-
-      probe.onloadedmetadata = () => {
-        const dur = Number.isFinite(probe.duration) && probe.duration > 0 ? Math.round(probe.duration) : 60;
-        pushLocal(dur);
-      };
-      probe.onerror = () => pushLocal(60);
-    });
+    setExtractError(null);
+    setExtractingVideoAudio(true);
+    let audioCtx: AudioContext | null = null;
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const AudioCtxCtor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      audioCtx = new AudioCtxCtor();
+      const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+      const wavBlob = encodeAudioBufferToWavBlob(decoded);
+      const baseName = file.name.replace(/\.[^.]+$/, '') || 'video-audio';
+      const wavFile = new File([wavBlob], `${baseName}.wav`, { type: 'audio/wav' });
+      handleImportAudioFile(
+        wavFile,
+        isPl ? 'Dźwięk z filmu' : 'Extracted from video'
+      );
+    } catch {
+      setExtractError(
+        isPl
+          ? 'Nie udało się wyodrębnić ścieżki audio z tego filmu. Upewnij się, że wideo zawiera dźwięk i jest w formacie MP4/MOV/WebM.'
+          : 'Could not extract audio from this video. Make sure it contains an audio track in MP4/MOV/WebM format.'
+      );
+    } finally {
+      if (audioCtx) {
+        await audioCtx.close().catch(() => {});
+      }
+      setExtractingVideoAudio(false);
+    }
   };
 
   const updateAudioOption = (patch: Partial<StudioMusicAttribution>) => {
@@ -582,16 +678,17 @@ export function MusicPanel({
   );
 
   const selectedMaxDuration = Math.max(
-    120,
-    Math.min(180, musicAttribution?.durationSeconds ?? 150)
+    10,
+    Math.min(300, sourceTrackDuration || musicAttribution?.durationSeconds || 150)
   );
   const currentStart = Math.min(
     Math.max(0, selectedMaxDuration - 5),
-    musicAttribution?.startSeconds ?? 0
+    Math.max(0, musicAttribution?.startSeconds ?? 0)
   );
+  const maxRemainingLen = Math.max(5, selectedMaxDuration - currentStart);
   const currentLen = Math.min(
-    selectedMaxDuration,
-    Math.max(5, musicAttribution?.durationSeconds ?? selectedMaxDuration)
+    maxRemainingLen,
+    Math.max(5, musicAttribution?.durationSeconds ?? maxRemainingLen)
   );
 
   const isSelectedPreviewPlaying = Boolean(
@@ -600,36 +697,30 @@ export function MusicPanel({
 
   return (
     <div className="space-y-3.5">
-      {/* Header + Spotify badge + Local Audio Upload */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-base font-extrabold text-white">
-              {isPl ? 'Muzyka' : 'Music'}
-            </h3>
-            <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                spotifyConfigured
-                  ? 'bg-[#1DB954]/15 text-[#1DB954] border-[#1DB954]/40'
-                  : 'bg-[#8B5CF6]/15 text-[#C4B5FD] border-[#8B5CF6]/40'
-              }`}
-            >
-              {spotifyConfigured
-                ? 'Spotify Live'
-                : isPl
-                ? 'Spotify (tryb zapasowy)'
-                : 'Spotify (fallback)'}
-            </span>
+      {/* Header + Audio Library badge + Local Audio & Video Audio Import */}
+      <div className="space-y-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-base font-extrabold text-white">
+                {isPl ? 'Muzyka i audio' : 'Music & Audio'}
+              </h3>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-[#8B5CF6]/15 text-[#C4B5FD] border-[#8B5CF6]/40">
+                {spotifyConfigured
+                  ? isPl
+                    ? 'Pełny katalog'
+                    : 'Full catalog'
+                  : isPl
+                  ? 'Biblioteka audio'
+                  : 'Audio Library'}
+              </span>
+            </div>
+            <p className="text-[11px] text-[#A1A1AA] mt-0.5 leading-snug">
+              {isPl
+                ? 'Wybierz utwór z biblioteki, przytnij dowolny fragment, wgraj plik audio lub wyodrębnij dźwięk z filmu z galerii.'
+                : 'Pick a track, trim any segment, upload audio, or extract audio directly from a gallery video.'}
+            </p>
           </div>
-          <p className="text-[11px] text-[#A1A1AA] mt-0.5 leading-snug">
-            {spotifyConfigured
-              ? isPl
-                ? 'Szukaj dowolnych utworów ze Spotify lub wgraj własny plik audio.'
-                : 'Search tracks from Spotify or import your own audio file.'
-              : isPl
-              ? 'Działa od razu! Dodaj SPOTIFY_CLIENT_ID i SPOTIFY_CLIENT_SECRET na serwerze, aby połączyć pełny katalog Spotify.'
-              : 'Ready to play! Add SPOTIFY_CLIENT_ID & SPOTIFY_CLIENT_SECRET to connect Spotify directly.'}
-          </p>
         </div>
 
         <input
@@ -640,14 +731,47 @@ export function MusicPanel({
           onChange={handleImportLocalAudio}
           className="hidden"
         />
-        <button
-          type="button"
-          onClick={() => localFileInputRef.current?.click()}
-          className="shrink-0 min-h-[38px] px-3 rounded-[14px] bg-[#1B1B26] border border-[#20D6C7]/45 text-[#20D6C7] active:bg-[#20D6C7]/15 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
-        >
-          <Upload className="w-3.5 h-3.5" />
-          <span>{isPl ? 'Dodaj plik' : 'Upload'}</span>
-        </button>
+        <input
+          ref={localVideoInputRef}
+          type="file"
+          accept="video/*"
+          onChange={(e) => void handleExtractAudioFromVideo(e)}
+          className="hidden"
+        />
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => localFileInputRef.current?.click()}
+            className="min-h-[38px] px-3 rounded-[14px] bg-[#1B1B26] border border-[#20D6C7]/45 text-[#20D6C7] active:bg-[#20D6C7]/15 text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{isPl ? 'Dodaj plik audio' : 'Upload audio'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={extractingVideoAudio}
+            onClick={() => localVideoInputRef.current?.click()}
+            className="min-h-[38px] px-3 rounded-[14px] bg-[#1B1B26] border border-[#8B5CF6]/45 text-[#C4B5FD] active:bg-[#8B5CF6]/15 text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+          >
+            <Upload className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">
+              {extractingVideoAudio
+                ? isPl
+                  ? 'Wyodrębnianie...'
+                  : 'Extracting...'
+                : isPl
+                ? 'Audio z filmu'
+                : 'From video'}
+            </span>
+          </button>
+        </div>
+
+        {extractError && (
+          <p className="text-[11px] text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2">
+            {extractError}
+          </p>
+        )}
       </div>
 
       {/* Live Search Bar */}
@@ -761,34 +885,68 @@ export function MusicPanel({
           <div className="grid grid-cols-2 gap-3 text-[11px] text-[#A1A1AA]">
             <label className="space-y-1">
               <span className="flex justify-between">
-                <span>{isPl ? 'Start' : 'Start'}</span>
+                <span>{isPl ? 'Początek (przytnij)' : 'Trim start'}</span>
                 <strong className="text-white tabular-nums">{Math.round(currentStart)}s</strong>
               </span>
               <input
                 type="range"
                 min={0}
-                max={Math.max(5, selectedMaxDuration - 5)}
+                max={Math.max(0, selectedMaxDuration - 5)}
                 step={1}
                 value={currentStart}
-                onChange={(e) => updateAudioOption({ startSeconds: Number(e.target.value) })}
+                onChange={(e) => {
+                  const nextStart = Number(e.target.value);
+                  const maxLenAfter = Math.max(5, selectedMaxDuration - nextStart);
+                  updateAudioOption({
+                    startSeconds: nextStart,
+                    durationSeconds: Math.min(currentLen, maxLenAfter),
+                  });
+                }}
                 className="w-full accent-[#8B5CF6] h-5"
               />
             </label>
             <label className="space-y-1">
               <span className="flex justify-between">
-                <span>{isPl ? 'Długość' : 'Length'}</span>
+                <span>{isPl ? 'Długość fragmentu' : 'Trim length'}</span>
                 <strong className="text-[#20D6C7] tabular-nums">{Math.round(currentLen)}s</strong>
               </span>
               <input
                 type="range"
                 min={5}
-                max={selectedMaxDuration}
+                max={maxRemainingLen}
                 step={1}
                 value={currentLen}
                 onChange={(e) => updateAudioOption({ durationSeconds: Number(e.target.value) })}
                 className="w-full accent-[#20D6C7] h-5"
               />
             </label>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-[10px] text-[#A1A1AA]">
+            <span className="tabular-nums">
+              {isPl
+                ? `Pełny utwór: ${Math.round(selectedMaxDuration)}s`
+                : `Full track: ${Math.round(selectedMaxDuration)}s`}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {[15, 30, 60].map((presetSec) => (
+                <button
+                  key={presetSec}
+                  type="button"
+                  disabled={presetSec > selectedMaxDuration}
+                  onClick={() => {
+                    const maxLenAfter = Math.max(5, selectedMaxDuration - currentStart);
+                    updateAudioOption({ durationSeconds: Math.min(presetSec, maxLenAfter) });
+                  }}
+                  className={`px-2 py-0.5 rounded-md border text-[10px] font-semibold cursor-pointer disabled:opacity-35 ${
+                    Math.round(currentLen) === Math.min(presetSec, maxRemainingLen)
+                      ? 'bg-[#20D6C7]/20 border-[#20D6C7]/60 text-[#20D6C7]'
+                      : 'bg-[#1B1B26] border-[#292936] text-[#A1A1AA] hover:text-white'
+                  }`}
+                >
+                  {presetSec}s
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}

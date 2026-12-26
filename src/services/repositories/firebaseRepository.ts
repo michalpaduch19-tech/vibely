@@ -2864,21 +2864,66 @@ export async function createFirebaseVibeItem(
     storagePath = uploaded.storagePath;
   }
 
-  const safeAuthorName = author.displayName.trim().slice(0, 60) || t.profile.defaultCreatorName;
-  const safeAuthorHandle = sanitizeHandle(author.handle, uid);
+  const safeAuthorName =
+    author.displayName.trim().slice(0, 60).length >= 2
+      ? author.displayName.trim().slice(0, 60)
+      : (t.profile.defaultCreatorName.trim().slice(0, 60).length >= 2
+          ? t.profile.defaultCreatorName.trim().slice(0, 60)
+          : 'Vibely Creator');
+  const rawSanitizedHandle = sanitizeHandle(author.handle, uid).slice(0, 28);
+  const safeAuthorHandle =
+    rawSanitizedHandle.length >= 2 ? rawSanitizedHandle : `user_${uid.slice(0, 6)}`;
+
+  const VALID_AVATAR_PRESETS = new Set([
+    'orbital-violet',
+    'mint-horizon',
+    'pastel-aura',
+    'lavender-prism',
+    'deep-navy',
+    'solar-mint',
+  ]);
+  const VALID_BACKDROPS = new Set([
+    'none',
+    'violet-blue',
+    'mint-navy',
+    'lavender-mist',
+  ]);
+  const isRuleSafeMediaRef = (val: unknown, maxDataLen: number): val is string => {
+    if (typeof val !== 'string') return false;
+    if (val.startsWith('https://') && val.length >= 8 && val.length <= 2048) return true;
+    if (val.startsWith('data:image/') && val.length >= 11 && val.length <= maxDataLen) return true;
+    return false;
+  };
+  const isRuleSafeId = (val: unknown): val is string =>
+    typeof val === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(val);
 
   if (input.format === 'clip') {
     const duration = Math.min(300, Math.max(1, Math.round(input.durationSeconds ?? 15)));
+    const safeMood = normalizeVibeMood(input.mood);
+    const safeBackdrop = VALID_BACKDROPS.has(input.backdropVariant)
+      ? input.backdropVariant
+      : 'none';
+    const safeClipDescription = (
+      safeContent ||
+      safeTitle ||
+      (input.hashtags && input.hashtags.length > 0 ? `#${input.hashtags[0]}` : '') ||
+      'Vibely Clip'
+    ).slice(0, 3000);
     const clipVisibility: VibeVisibility =
       author.isPrivate && input.visibility === 'space' ? 'followers' : input.visibility;
-    const audienceUids =
+    const rawAudienceUids =
       clipVisibility === 'followers' ? await getFollowerAudienceUids(uid) : undefined;
-    const hashtags = extractHashtags(`${safeTitle} ${safeContent}`, input.hashtags);
+    const audienceUids = rawAudienceUids
+      ? rawAudienceUids.filter(isRuleSafeId).slice(0, 500)
+      : undefined;
+    const hashtags = extractHashtags(`${safeTitle} ${safeContent}`, input.hashtags)
+      .filter((tag) => typeof tag === 'string' && tag.length >= 1 && tag.length <= 40)
+      .slice(0, 20);
     const safeCaptions = input.captions?.trim().slice(0, 6000) || undefined;
     const allowComments = input.allowComments !== false;
     const aspectRatio = parseStudioAspectRatio(input.aspectRatio);
     const originalAudioVolume =
-      typeof input.originalAudioVolume === 'number'
+      typeof input.originalAudioVolume === 'number' && Number.isFinite(input.originalAudioVolume)
         ? Math.min(1, Math.max(0, Number(input.originalAudioVolume.toFixed(2))))
         : undefined;
     const sanitizedSegments = sanitizeStudioSegments(input.segments);
@@ -2888,8 +2933,8 @@ export async function createFirebaseVibeItem(
     const sanitizedCoverOverlay = sanitizeCoverOverlay(input.coverOverlay);
 
     let posterUrl: string | undefined =
-      typeof input.posterUrlOverride === 'string' && input.posterUrlOverride.trim()
-        ? input.posterUrlOverride.trim().slice(0, 580000)
+      isRuleSafeMediaRef(input.posterUrlOverride?.trim(), 580000)
+        ? input.posterUrlOverride!.trim()
         : undefined;
     if (input.posterFile) {
       try {
@@ -2899,28 +2944,48 @@ export async function createFirebaseVibeItem(
           format: 'post',
           file: input.posterFile,
         });
-        posterUrl = uploadedPoster.downloadUrl;
+        if (isRuleSafeMediaRef(uploadedPoster.downloadUrl, 580000)) {
+          posterUrl = uploadedPoster.downloadUrl;
+        }
       } catch {
         try {
-          posterUrl = await compressImageToDataUrl(input.posterFile, {
+          const compressed = await compressImageToDataUrl(input.posterFile, {
             maxDimension: 720,
-            maxDataUrlLength: 500_000,
-            initialQuality: 0.8,
+            maxDataUrlLength: 480_000,
+            initialQuality: 0.78,
           });
+          if (isRuleSafeMediaRef(compressed, 580000)) {
+            posterUrl = compressed;
+          }
         } catch {
-          posterUrl = posterUrl || undefined;
+          // Non-fatal: omit invalid poster rather than failing publish
         }
       }
-    } else if (!posterUrl && uploadedUrl && !isVideoMediaUrl(mediaFile?.name, mediaFile?.type)) {
+    } else if (
+      !posterUrl &&
+      uploadedUrl &&
+      !isVideoMediaUrl(mediaFile?.name, mediaFile?.type) &&
+      isRuleSafeMediaRef(uploadedUrl, 580000)
+    ) {
       posterUrl = uploadedUrl;
-    } else if (!posterUrl && sanitizedSegments?.[0]?.kind === 'image') {
+    } else if (
+      !posterUrl &&
+      sanitizedSegments?.[0]?.kind === 'image' &&
+      isRuleSafeMediaRef(sanitizedSegments[0].url, 580000)
+    ) {
       posterUrl = sanitizedSegments[0].url;
     }
 
-    const videoUrl =
+    const candidateVideoUrl =
       uploadedUrl && isVideoMediaUrl(mediaFile?.name, mediaFile?.type)
         ? uploadedUrl
         : sanitizedSegments?.find((s) => s.kind === 'video')?.url;
+    const videoUrl =
+      typeof candidateVideoUrl === 'string' &&
+      candidateVideoUrl.startsWith('https://') &&
+      candidateVideoUrl.length <= 2048
+        ? candidateVideoUrl
+        : undefined;
 
     const validPollInput =
       input.pollConfig?.enabled &&
@@ -2930,16 +2995,28 @@ export async function createFirebaseVibeItem(
         : undefined;
     const pollId = validPollInput ? makeDocId('poll') : undefined;
 
+    const safeAuthorAvatarUrl = isRuleSafeMediaRef(author.avatarUrl, 220000)
+      ? author.avatarUrl
+      : undefined;
+    const safeAuthorAvatarPreset =
+      typeof author.avatarPreset === 'string' && VALID_AVATAR_PRESETS.has(author.avatarPreset)
+        ? author.avatarPreset
+        : 'orbital-violet';
+    const safeStoragePath =
+      typeof storagePath === 'string' && storagePath.trim()
+        ? storagePath.trim().slice(0, 512)
+        : undefined;
+
     const payload: Record<string, unknown> = {
       authorId: uid,
       authorName: safeAuthorName,
       authorHandle: safeAuthorHandle,
-      ...(author.avatarUrl ? { authorAvatarUrl: author.avatarUrl } : {}),
-      ...(author.avatarPreset ? { authorAvatarPreset: author.avatarPreset } : {}),
-      description: safeContent,
-      mood: input.mood,
+      ...(safeAuthorAvatarUrl ? { authorAvatarUrl: safeAuthorAvatarUrl } : {}),
+      authorAvatarPreset: safeAuthorAvatarPreset,
+      description: safeClipDescription,
+      mood: safeMood,
       visibility: clipVisibility,
-      backdropVariant: input.backdropVariant,
+      backdropVariant: safeBackdrop,
       hashtags,
       allowComments,
       ...(safeCaptions ? { captions: safeCaptions } : {}),
@@ -2961,7 +3038,9 @@ export async function createFirebaseVibeItem(
       ...(safety.riskLevel === 'caution'
         ? {
             moderationStatus: 'limited',
-            ...(safety.sensitiveReason ? { sensitiveReason: safety.sensitiveReason } : {}),
+            ...(safety.sensitiveReason
+              ? { sensitiveReason: safety.sensitiveReason.slice(0, 160) }
+              : {}),
           }
         : {}),
       createdAt: serverTimestamp(),
@@ -2970,7 +3049,7 @@ export async function createFirebaseVibeItem(
     if (safeTitle) payload.title = safeTitle;
     if (videoUrl) payload.videoUrl = videoUrl;
     if (posterUrl) payload.posterUrl = posterUrl;
-    if (storagePath) payload.storagePath = storagePath;
+    if (safeStoragePath) payload.storagePath = safeStoragePath;
 
     const clipRef = doc(db, FIRESTORE_COLLECTIONS.clips, id);
     const batch = writeBatch(db);
@@ -4401,8 +4480,13 @@ export async function followOrRequestUser(
     const reqId = `${uid}_${targetUserId}`;
     const reqRef = doc(db, FIRESTORE_COLLECTIONS.followRequests, reqId);
     const existingReq = await getDoc(reqRef).catch(() => null);
-    if (existingReq?.exists() && existingReq.data()?.status === 'pending') {
-      return 'requested';
+    if (existingReq?.exists()) {
+      const existingStatus = existingReq.data()?.status;
+      if (existingStatus === 'pending') {
+        return 'requested';
+      }
+      // Previously accepted or declined: delete old record first so create rule succeeds cleanly
+      await deleteDoc(reqRef).catch(() => {});
     }
     try {
       await setDoc(reqRef, {
@@ -5733,32 +5817,74 @@ export async function respondToFollowRequest(
   }
 
   const reqId = `${requesterId}_${uid}`;
+  const followId = `${requesterId}_${uid}`;
   const reqRef = doc(db, FIRESTORE_COLLECTIONS.followRequests, reqId);
-  const batch = writeBatch(db);
+  const followRef = doc(db, FIRESTORE_COLLECTIONS.follows, followId);
+  const selfRef = doc(db, FIRESTORE_COLLECTIONS.users, uid);
+  const requesterRef = doc(db, FIRESTORE_COLLECTIONS.users, requesterId);
 
+  const [reqSnap, followSnap, requesterSnap] = await Promise.all([
+    getDoc(reqRef).catch(() => null),
+    action === 'accept' ? getDoc(followRef).catch(() => null) : Promise.resolve(null),
+    action === 'accept' ? getDoc(requesterRef).catch(() => null) : Promise.resolve(null),
+  ]);
+
+  if (!reqSnap?.exists()) {
+    return;
+  }
+  const currentStatus = reqSnap.data()?.status;
+  if (currentStatus !== 'pending') {
+    return;
+  }
+
+  const batch = writeBatch(db);
   batch.update(reqRef, {
     status: action === 'accept' ? 'accepted' : 'declined',
     updatedAt: serverTimestamp(),
   });
 
-  if (action === 'accept') {
-    const followId = `${requesterId}_${uid}`;
-    batch.set(doc(db, FIRESTORE_COLLECTIONS.follows, followId), {
+  if (action === 'accept' && !followSnap?.exists()) {
+    batch.set(followRef, {
       followerId: requesterId,
       targetUserId: uid,
       createdAt: serverTimestamp(),
     });
-    batch.update(doc(db, FIRESTORE_COLLECTIONS.users, uid), {
+    batch.update(selfRef, {
       followersCount: increment(1),
     });
-    batch.update(doc(db, FIRESTORE_COLLECTIONS.users, requesterId), {
-      followingCount: increment(1),
-    });
+    if (requesterSnap?.exists()) {
+      batch.update(requesterRef, {
+        followingCount: increment(1),
+      });
+    }
   }
 
   try {
     await batch.commit();
   } catch (error) {
+    // Fallback: if batch failed due to counter drift / race on user doc, still accept follow + mark request
+    if (action === 'accept' && !followSnap?.exists()) {
+      const minimalBatch = writeBatch(db);
+      minimalBatch.update(reqRef, {
+        status: 'accepted',
+        updatedAt: serverTimestamp(),
+      });
+      minimalBatch.set(followRef, {
+        followerId: requesterId,
+        targetUserId: uid,
+        createdAt: serverTimestamp(),
+      });
+      try {
+        await minimalBatch.commit();
+        return;
+      } catch (fallbackErr) {
+        handleFirestoreError(
+          fallbackErr,
+          OperationType.UPDATE,
+          `${FIRESTORE_COLLECTIONS.followRequests}/${reqId}`
+        );
+      }
+    }
     handleFirestoreError(
       error,
       OperationType.UPDATE,

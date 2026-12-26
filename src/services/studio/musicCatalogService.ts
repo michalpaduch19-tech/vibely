@@ -1,4 +1,5 @@
 import { StudioMusicAttribution } from '../../types/vibe';
+import { detectEuropeanCountryCode } from '../../utils/europeLocale';
 
 export type MusicCatalogMode = 'spotify' | 'custom';
 
@@ -155,7 +156,7 @@ export async function fetchMusicFeed(
   const status = getMusicCatalogStatus();
   const safeCategory = (category || 'popular').trim().toLowerCase();
   const limit = options?.limit ?? 18;
-  const country = options?.country ?? 'PL';
+  const country = options?.country ?? detectEuropeanCountryCode();
   const cacheKey = `feed::${safeCategory}::${limit}::${country}`;
 
   if (!options?.forceRefresh) {
@@ -239,12 +240,12 @@ export async function searchLicensedMusicCatalog(
   if (!trimmed) {
     return fetchMusicFeed('popular', {
       limit: options?.limit ?? 18,
-      country: options?.country ?? 'PL',
+      country: options?.country ?? detectEuropeanCountryCode(),
     });
   }
 
   const limit = options?.limit ?? 20;
-  const country = options?.country ?? 'PL';
+  const country = options?.country ?? detectEuropeanCountryCode();
   const cacheKey = `search::${trimmed.toLowerCase()}::${limit}::${country}`;
   const cached = clientCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {

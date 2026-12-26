@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  BarChart3,
   Film,
   Hash,
   Heart,
@@ -36,6 +35,7 @@ import {
   VibeItem,
   VibeMood,
 } from '../types/vibe';
+import { MomentComposerModal } from '../components/moments/MomentComposerModal';
 import { StoriesStrip } from '../components/moments/StoriesStrip';
 import { Avatar } from '../components/ui/Avatar';
 import { Button, IconButton } from '../components/ui/Button';
@@ -131,6 +131,7 @@ export function HomePage() {
   );
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const [pullOffset, setPullOffset] = useState(0);
+  const [momentComposerOpen, setMomentComposerOpen] = useState(false);
   const pullStartYRef = useRef<number | null>(null);
   const isPl = language === 'pl';
 
@@ -787,10 +788,10 @@ export function HomePage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-4 gap-1 pt-1.5 border-t border-[var(--vs-border)]/70">
+            <div className="grid grid-cols-3 gap-1 pt-1.5 border-t border-[var(--vs-border)]/70">
               <button
                 type="button"
-                onClick={() => setComposerModalOpen(true)}
+                onClick={() => setMomentComposerOpen(true)}
                 className="min-h-[38px] px-1.5 rounded-xl hover:bg-[var(--vs-surface-subtle)] flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-medium text-[var(--vs-ink-secondary)] hover:text-[var(--vs-ink)] transition-colors cursor-pointer"
               >
                 <ImagePlus className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -798,7 +799,7 @@ export function HomePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setComposerModalOpen(true)}
+                onClick={() => setMomentComposerOpen(true)}
                 className="min-h-[38px] px-1.5 rounded-xl hover:bg-[var(--vs-surface-subtle)] flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-medium text-[var(--vs-ink-secondary)] hover:text-[var(--vs-ink)] transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4 text-rose-400 shrink-0" />
@@ -811,14 +812,6 @@ export function HomePage() {
               >
                 <Film className="w-4 h-4 text-violet-400 shrink-0" />
                 <span className="truncate">{isPl ? 'Rolka' : 'Reel'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('create')}
-                className="min-h-[38px] px-1.5 rounded-xl hover:bg-[var(--vs-surface-subtle)] flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-medium text-[var(--vs-ink-secondary)] hover:text-[var(--vs-ink)] transition-colors cursor-pointer"
-              >
-                <BarChart3 className="w-4 h-4 text-sky-400 shrink-0" />
-                <span className="truncate">{isPl ? 'Ankieta' : 'Poll'}</span>
               </button>
             </div>
           </Card>
@@ -1337,6 +1330,10 @@ export function HomePage() {
           )}
         </>
       )}
+      <MomentComposerModal
+        isOpen={momentComposerOpen}
+        onClose={() => setMomentComposerOpen(false)}
+      />
     </div>
   );
 }

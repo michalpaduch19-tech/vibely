@@ -1273,27 +1273,36 @@ export function VibeClipsPage() {
         </div>
       ) : visibleClips.length === 0 ? (
         <div className="relative w-full h-full flex flex-col items-center justify-center px-4">
-          {feedTab === 'following' && (
-            <div className="absolute top-[max(12px,env(safe-area-inset-top))] inset-x-0 flex items-center justify-center gap-5 z-20">
-              <button
-                type="button"
-                onClick={() => {
-                  setFeedTab('for-you');
-                  setActiveIndex(0);
-                }}
-                className="text-sm font-semibold text-white/65 hover:text-white cursor-pointer pb-1 border-b-2 border-transparent"
-              >
-                {isPl ? 'Dla Ciebie' : 'For You'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setFeedTab('following')}
-                className="text-sm font-semibold text-white cursor-pointer pb-1 border-b-2 border-white"
-              >
-                {isPl ? 'Obserwowani' : 'Following'}
-              </button>
-            </div>
-          )}
+          <div className="absolute top-[max(12px,env(safe-area-inset-top))] inset-x-0 flex items-center justify-center gap-5 z-30">
+            <button
+              type="button"
+              onClick={() => {
+                setFeedTab('for-you');
+                setActiveIndex(0);
+              }}
+              className={`text-sm font-semibold cursor-pointer pb-1 border-b-2 transition-colors ${
+                feedTab === 'for-you'
+                  ? 'text-white border-white'
+                  : 'text-white/65 hover:text-white border-transparent'
+              }`}
+            >
+              {isPl ? 'Dla Ciebie' : 'For You'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFeedTab('following');
+                setActiveIndex(0);
+              }}
+              className={`text-sm font-semibold cursor-pointer pb-1 border-b-2 transition-colors ${
+                feedTab === 'following'
+                  ? 'text-white border-white'
+                  : 'text-white/65 hover:text-white border-transparent'
+              }`}
+            >
+              {isPl ? 'Obserwowani' : 'Following'}
+            </button>
+          </div>
           <div className="w-full max-w-md py-10 bg-[var(--vs-bg)] md:bg-transparent rounded-3xl">
             <EmptyState
               icon={<Film className="w-6 h-6" />}

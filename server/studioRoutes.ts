@@ -64,12 +64,23 @@ const STUDIO_LANGUAGE_NAMES: Record<string, string> = {
 
 function normalizeStudioLangCode(raw: string): string {
   const clean = (raw || '').trim().toLowerCase().split(/[-_]/)[0];
-  return STUDIO_LANGUAGE_NAMES[clean] ? clean : 'pl';
+  return STUDIO_LANGUAGE_NAMES[clean] ? clean : 'en';
 }
 
 function resolveStudioLanguageLabel(raw: string): string {
   const clean = (raw || '').trim().toLowerCase().split(/[-_]/)[0];
-  return STUDIO_LANGUAGE_NAMES[clean] || raw || 'Polish (Polski)';
+  return STUDIO_LANGUAGE_NAMES[clean] || raw || 'English';
+}
+
+function resolveRequestStudioLang(bodyLang: unknown, acceptLanguage: unknown): string {
+  if (typeof bodyLang === 'string' && bodyLang.trim()) {
+    return bodyLang.trim().toLowerCase();
+  }
+  if (typeof acceptLanguage === 'string' && acceptLanguage.trim()) {
+    const first = acceptLanguage.split(',')[0]?.split(';')[0]?.trim().toLowerCase();
+    if (first) return first.split(/[-_]/)[0];
+  }
+  return 'en';
 }
 
 function extractBearerToken(req: Request): string | null {
@@ -344,7 +355,7 @@ export function createStudioRouter(config: FirestoreConfig): Router {
       return null;
     }
 
-    let decoded: { uid: string; email?: string };
+    let decoded: { uid: string; email?: string; email_verified?: boolean };
     try {
       decoded = await adminAuth.verifyIdToken(idToken);
     } catch {
@@ -357,14 +368,15 @@ export function createStudioRouter(config: FirestoreConfig): Router {
 
     if (requirePremium) {
       const emailLower = (decoded.email || '').trim().toLowerCase();
-      const isBootstrapAdmin = emailLower === BOOTSTRAP_ADMIN_EMAIL;
+      const isBootstrapAdmin = Boolean(decoded.email_verified) && emailLower === BOOTSTRAP_ADMIN_EMAIL;
       if (!isBootstrapAdmin) {
-        const [userDoc, subDoc] = await Promise.all([
+        const [adminRoleDoc, modRoleDoc, userDoc, subDoc] = await Promise.all([
+          getFirestoreDoc(config, idToken, 'admins', decoded.uid).catch(() => null),
+          getFirestoreDoc(config, idToken, 'moderators', decoded.uid).catch(() => null),
           getFirestoreDoc(config, idToken, 'users', decoded.uid).catch(() => null),
           getFirestoreDoc(config, idToken, 'subscriptions', decoded.uid).catch(() => null),
         ]);
-        const role = String(userDoc?.data?.role ?? '');
-        const isStaff = role === 'admin' || role === 'super_admin' || role === 'moderator';
+        const isStaff = Boolean(adminRoleDoc || modRoleDoc);
         const userActive =
           userDoc?.data?.premiumStatus === 'active' &&
           isFutureIsoOrDate(userDoc?.data?.premiumExpiresAt);
@@ -430,7 +442,7 @@ export function createStudioRouter(config: FirestoreConfig): Router {
     const rawDescription =
       typeof body.description === 'string' ? body.description.trim().slice(0, 1200) : '';
     const rawMood = typeof body.mood === 'string' ? body.mood.trim().slice(0, 40) : 'Creative';
-    const rawLang = typeof body.language === 'string' ? body.language.trim().toLowerCase() : 'pl';
+    const rawLang = resolveRequestStudioLang(body.language, req.headers['accept-language']);
     const musicTitle =
       typeof body.musicTitle === 'string' ? body.musicTitle.trim().slice(0, 120) : '';
     const targetLangLabel = resolveStudioLanguageLabel(rawLang);
@@ -548,7 +560,7 @@ Hashtags must be lowercase alphanumeric words without the # symbol.`,
       typeof body.targetDurationSec === 'number' && Number.isFinite(body.targetDurationSec)
         ? Math.min(300, Math.max(10, Math.round(body.targetDurationSec)))
         : 60;
-    const rawLang = typeof body.language === 'string' ? body.language.trim().toLowerCase() : 'pl';
+    const rawLang = resolveRequestStudioLang(body.language, req.headers['accept-language']);
     const targetLangLabel = resolveStudioLanguageLabel(rawLang);
 
     const compactSegs = rawSegments.slice(0, 40).map((s, idx) => {
@@ -640,7 +652,7 @@ Keep trim durations realistic (between 1 and the clip duration).`,
       typeof body.targetDurationSec === 'number' && Number.isFinite(body.targetDurationSec)
         ? Math.min(300, Math.max(15, Math.round(body.targetDurationSec)))
         : 30;
-    const rawLang = typeof body.language === 'string' ? body.language.trim().toLowerCase() : 'pl';
+    const rawLang = resolveRequestStudioLang(body.language, req.headers['accept-language']);
     const targetLangLabel = resolveStudioLanguageLabel(rawLang);
 
     if (!topic) {
@@ -717,7 +729,7 @@ Keep voiceover lines spoken and easy to read on screen as captions.`,
       typeof body.totalDurationSec === 'number' && Number.isFinite(body.totalDurationSec)
         ? Math.min(300, Math.max(10, Math.round(body.totalDurationSec)))
         : 60;
-    const rawLang = typeof body.language === 'string' ? body.language.trim().toLowerCase() : 'pl';
+    const rawLang = resolveRequestStudioLang(body.language, req.headers['accept-language']);
     const targetLangLabel = resolveStudioLanguageLabel(rawLang);
 
     const compactSegs = rawSegments.slice(0, 40).map((s, idx) => {
@@ -802,7 +814,7 @@ Create clean, viewer-friendly timestamped chapters in ${targetLangLabel} coverin
     const hasMusic = body.hasMusic === true;
     const hasCaptions = captions.trim().length > 0;
     const hasTextLayers = body.hasTextLayers === true;
-    const rawLang = typeof body.language === 'string' ? body.language.trim().toLowerCase() : 'pl';
+    const rawLang = resolveRequestStudioLang(body.language, req.headers['accept-language']);
     const targetLangLabel = resolveStudioLanguageLabel(rawLang);
 
     try {
@@ -916,6 +928,13 @@ Score realistically from 0 to 100 and give 2-4 strengths plus 3-5 concrete, acti
           res.status(400).json({
             error: 'Nie wykryto ścieżki dźwiękowej. Dodaj film z dźwiękiem lub plik audio.',
             code: 'MISSING_AUDIO',
+          });
+          return;
+        }
+        if (audioBase64.length > 22_000_000) {
+          res.status(413).json({
+            error: 'Plik audio jest zbyt duży (maks. ok. 16 MB). Skróć nagranie i spróbuj ponownie.',
+            code: 'AUDIO_TOO_LARGE',
           });
           return;
         }

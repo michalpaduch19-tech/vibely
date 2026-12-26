@@ -222,10 +222,14 @@ export function createProfileRouter(firebaseConfig: FirestoreConfig): Router {
     ).catch(() => null);
     if (!subDoc) return false;
     const status = String(subDoc.data.status || '');
-    if (status !== 'active' && status !== 'trialing') return false;
+    if (status !== 'active' && status !== 'trialing' && status !== 'cancelled') return false;
     const expiresRaw = subDoc.data.expiresAt;
+    if (expiresRaw instanceof Date) {
+      return expiresRaw.getTime() > Date.now();
+    }
     if (typeof expiresRaw === 'string') {
-      return Date.parse(expiresRaw) > Date.now();
+      const parsed = Date.parse(expiresRaw);
+      return Number.isFinite(parsed) && parsed > Date.now();
     }
     return false;
   }

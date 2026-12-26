@@ -1,6 +1,7 @@
 import express, { type Request, type Response } from 'express';
 import {
   buildPremiumEmailTemplate,
+  sanitizeEmailHtml,
   type PremiumEmailEventType,
 } from './emailService.ts';
 
@@ -111,12 +112,17 @@ function mapPerson(person: PeopleApiPerson, source: 'connections' | 'other'): Wo
   if (!displayName && emails.length === 0 && phones.length === 0) {
     return null;
   }
+  const rawPhoto = person.photos?.[0]?.url;
+  const safePhoto =
+    typeof rawPhoto === 'string' && rawPhoto.trim().startsWith('https://')
+      ? rawPhoto.trim()
+      : undefined;
   return {
     resourceName: person.resourceName || `${source}_${displayName}_${emails[0] || phones[0] || ''}`,
     displayName: displayName || emails[0] || phones[0] || 'Kontakt',
     emails,
     phones,
-    photoUrl: person.photos?.[0]?.url,
+    photoUrl: safePhoto,
     source,
   };
 }
@@ -142,9 +148,10 @@ export function createWorkspaceRouter() {
       html?: string;
     };
     const to = typeof body.to === 'string' ? body.to.trim() : '';
-    const subject = typeof body.subject === 'string' ? body.subject.trim() : '';
-    const text = typeof body.text === 'string' ? body.text : '';
-    const html = typeof body.html === 'string' ? body.html : undefined;
+    const subject = typeof body.subject === 'string' ? body.subject.trim().slice(0, 200) : '';
+    const text = typeof body.text === 'string' ? body.text.slice(0, 50000) : '';
+    const rawHtml = typeof body.html === 'string' ? body.html.slice(0, 75000) : undefined;
+    const html = rawHtml ? sanitizeEmailHtml(rawHtml) : undefined;
 
     if (!isValidEmail(to)) {
       res.status(400).json({ error: 'Podaj prawidłowy adres e-mail odbiorcy.' });
@@ -267,11 +274,11 @@ export function createWorkspaceRouter() {
     };
     const planKey: 'monthly' | 'quarterly' | 'yearly' =
       body.planId === 'quarterly' || body.planId === 'yearly' ? body.planId : 'monthly';
-    const amountGrosze =
-      typeof body.amountGrosze === 'number' && Number.isFinite(body.amountGrosze)
-        ? body.amountGrosze
-        : defaultAmounts[planKey];
+    const amountGrosze = defaultAmounts[planKey];
     const priceFormattedPln = `${(amountGrosze / 100).toFixed(2).replace('.', ',')} zł`;
+
+    const configuredAppUrl = (process.env.APP_URL || '').trim();
+    const safeAppOrigin = /^https?:\/\//i.test(configuredAppUrl) ? configuredAppUrl : undefined;
 
     const template = buildPremiumEmailTemplate({
       eventType,
@@ -281,7 +288,7 @@ export function createWorkspaceRouter() {
       priceFormattedPln,
       expiresAtIso: body.expiresAt || body.trialEndsAt,
       language: body.language === 'pl' ? 'pl' : 'en',
-      appOrigin: req.header('Origin') || undefined,
+      appOrigin: safeAppOrigin,
     });
 
     const rawMime = buildRawMimeMessage({

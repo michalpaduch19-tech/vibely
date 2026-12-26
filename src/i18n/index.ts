@@ -143,6 +143,18 @@ export function detectBrowserLanguage(): AppLanguage {
         ? 'sr'
         : base === 'mo'
         ? 'ro'
+        : base === 'lb' || base === 'rm' || base === 'gsw'
+        ? 'de'
+        : base === 'fo'
+        ? 'da'
+        : base === 'cy' || base === 'gd' || base === 'mt'
+        ? 'en'
+        : base === 'be'
+        ? 'uk'
+        : base === 'eu' || base === 'gl'
+        ? 'es'
+        : base === 'fy'
+        ? 'nl'
         : base;
     if (SUPPORTED_LANGUAGES.includes(mapped as AppLanguage)) {
       return mapped as AppLanguage;

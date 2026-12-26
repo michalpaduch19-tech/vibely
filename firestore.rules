@@ -695,8 +695,8 @@ service cloud.firestore {
           'createdAt', 'updatedAt'
         ])
         && isValidId(data.authorId)
-        && isStr(data.authorName, 2, 60)
-        && isStr(data.authorHandle, 2, 28)
+        && isStr(data.authorName, 1, 60)
+        && isStr(data.authorHandle, 1, 28)
         && isOptionalMediaRef(data, 'authorAvatarUrl', 220000)
         && isAvatarPreset(data.get('authorAvatarPreset', 'orbital-violet'))
         && isOptionalString(data, 'title', 160)
@@ -1695,8 +1695,8 @@ service cloud.firestore {
               (
                 isOwner(userId)
                 && (
-                  incoming().followersCount == existing().get('followersCount', 0) + 1 ||
-                  (existing().get('followersCount', 0) > 0 && incoming().followersCount == existing().get('followersCount', 0) - 1)
+                  incoming().followersCount == ((existing().get('followersCount', 0) is number) ? existing().get('followersCount', 0) : 0) + 1 ||
+                  (((existing().get('followersCount', 0) is number) ? existing().get('followersCount', 0) : 0) > 0 && incoming().followersCount == ((existing().get('followersCount', 0) is number) ? existing().get('followersCount', 0) : 0) - 1)
                 )
               ) ||
               (
@@ -1704,13 +1704,13 @@ service cloud.firestore {
                 && request.auth.uid != userId
                 && (
                   (
-                    incoming().followersCount == existing().get('followersCount', 0) + 1
+                    incoming().followersCount == ((existing().get('followersCount', 0) is number) ? existing().get('followersCount', 0) : 0) + 1
                     && !exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + userId))
                     && existsAfter(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + userId))
                   ) ||
                   (
-                    existing().get('followersCount', 0) > 0
-                    && incoming().followersCount == existing().get('followersCount', 0) - 1
+                    ((existing().get('followersCount', 0) is number) ? existing().get('followersCount', 0) : 0) > 0
+                    && incoming().followersCount == ((existing().get('followersCount', 0) is number) ? existing().get('followersCount', 0) : 0) - 1
                     && exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + userId))
                     && !existsAfter(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + userId))
                   )
@@ -1726,8 +1726,8 @@ service cloud.firestore {
               (
                 isOwner(userId)
                 && (
-                  incoming().followingCount == existing().get('followingCount', 0) + 1 ||
-                  (existing().get('followingCount', 0) > 0 && incoming().followingCount == existing().get('followingCount', 0) - 1)
+                  incoming().followingCount == ((existing().get('followingCount', 0) is number) ? existing().get('followingCount', 0) : 0) + 1 ||
+                  (((existing().get('followingCount', 0) is number) ? existing().get('followingCount', 0) : 0) > 0 && incoming().followingCount == ((existing().get('followingCount', 0) is number) ? existing().get('followingCount', 0) : 0) - 1)
                 )
               ) ||
               (
@@ -1735,13 +1735,13 @@ service cloud.firestore {
                 && request.auth.uid != userId
                 && (
                   (
-                    incoming().followingCount == existing().get('followingCount', 0) + 1
+                    incoming().followingCount == ((existing().get('followingCount', 0) is number) ? existing().get('followingCount', 0) : 0) + 1
                     && exists(/databases/$(database)/documents/followRequests/$(userId + '_' + request.auth.uid))
                     && existsAfter(/databases/$(database)/documents/follows/$(userId + '_' + request.auth.uid))
                   ) ||
                   (
-                    existing().get('followingCount', 0) > 0
-                    && incoming().followingCount == existing().get('followingCount', 0) - 1
+                    ((existing().get('followingCount', 0) is number) ? existing().get('followingCount', 0) : 0) > 0
+                    && incoming().followingCount == ((existing().get('followingCount', 0) is number) ? existing().get('followingCount', 0) : 0) - 1
                     && exists(/databases/$(database)/documents/follows/$(userId + '_' + request.auth.uid))
                     && !existsAfter(/databases/$(database)/documents/follows/$(userId + '_' + request.auth.uid))
                   )
@@ -2180,7 +2180,7 @@ service cloud.firestore {
       allow update: if isVerifiedUser()
         && isValidId(requestId)
         && isValidFollowRequest(incoming(), requestId)
-        && existing().status == 'pending'
+        && existing().get('status', 'pending') == 'pending'
         && !incoming().diff(existing()).affectedKeys().hasAny(['requesterId', 'targetUserId', 'createdAt'])
         && incoming().updatedAt == request.time
         && existing().targetUserId == request.auth.uid

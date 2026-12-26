@@ -74,6 +74,33 @@ const PREMIUM_PLAN_SPECS: Record<PremiumPlanId, PlanSpec> = {
 
 const STRIPE_SESSION_ID_REGEX = /^cs_(test|live)_[a-zA-Z0-9]{16,128}$/;
 
+const STRIPE_EUROPE_LOCALES = new Set([
+  'bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'hr', 'hu',
+  'it', 'lt', 'lv', 'mt', 'nb', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl',
+  'sv', 'tr',
+]);
+
+function resolveAppLanguageFromRequest(settingsLang: unknown, acceptLanguage: unknown): string {
+  if (typeof settingsLang === 'string' && settingsLang.trim()) {
+    return settingsLang.trim().toLowerCase().split(/[-_]/)[0];
+  }
+  if (typeof acceptLanguage === 'string' && acceptLanguage.trim()) {
+    const first = acceptLanguage.split(',')[0]?.split(';')[0]?.trim().toLowerCase();
+    if (first) return first.split(/[-_]/)[0];
+  }
+  return 'en';
+}
+
+function resolveStripeCheckoutLocale(appLang: string): string {
+  const normalized = appLang === 'no' ? 'nb' : appLang;
+  if (STRIPE_EUROPE_LOCALES.has(normalized)) return normalized;
+  return 'auto';
+}
+
+function resolveEmailLanguage(appLang: string): 'pl' | 'en' {
+  return appLang === 'pl' ? 'pl' : 'en';
+}
+
 const DEFAULT_CUSTOMIZATION = {
   themeId: 'royal-gold',
   frameId: 'golden-glow',
@@ -231,12 +258,18 @@ function resolveSafeReturnOrigin(req: Request): string {
     typeof req.headers['x-forwarded-proto'] === 'string'
       ? req.headers['x-forwarded-proto'].split(',')[0].trim()
       : req.protocol;
-  const forwardedHost =
+  const rawHost =
     typeof req.headers['x-forwarded-host'] === 'string'
       ? req.headers['x-forwarded-host'].split(',')[0].trim()
       : req.get('host') || 'localhost:3000';
-  const proto = forwardedProto === 'https' ? 'https' : 'http';
-  return `${proto}://${forwardedHost}`;
+  const safeHost = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(rawHost) ? rawHost : 'localhost:3000';
+  const proto =
+    forwardedProto === 'https' || forwardedProto === 'http'
+      ? forwardedProto
+      : safeHost.startsWith('localhost') || safeHost.startsWith('127.0.0.1')
+      ? 'http'
+      : 'https';
+  return `${proto}://${safeHost}`;
 }
 
 function parsePlanId(raw: unknown): PremiumPlanId | null {
@@ -444,6 +477,10 @@ export function createPremiumWebhookHandler(config?: FirestoreConfig) {
         })().catch(() => null);
       }
 
+      const webhookLang: 'pl' | 'en' =
+        obj?.metadata?.language === 'pl' ? 'pl' : 'en';
+      const webhookPlanLabel = webhookLang === 'pl' ? plan.labelPl : plan.labelEn;
+
       if (targetEmail && event.type === 'customer.subscription.trial_will_end') {
         const trialEndIso =
           typeof obj?.trial_end === 'number'
@@ -453,22 +490,22 @@ export function createPremiumWebhookHandler(config?: FirestoreConfig) {
           toEmail: targetEmail,
           recipientName: obj?.customer_details?.name,
           eventType: 'trial_ending_soon',
-          planName: plan.labelPl,
+          planName: webhookPlanLabel,
           priceFormattedPln: plan.priceFormattedPln,
           expiresAtIso: trialEndIso,
           remainingDays: 3,
           transactionId: event.id,
-          language: 'pl',
+          language: webhookLang,
         }).catch(() => null);
       } else if (targetEmail && event.type === 'invoice.payment_failed') {
         void sendPremiumTransactionalEmail({
           toEmail: targetEmail,
           recipientName: obj?.customer_details?.name,
           eventType: 'payment_failed',
-          planName: plan.labelPl,
+          planName: webhookPlanLabel,
           priceFormattedPln: plan.priceFormattedPln,
           transactionId: event.id,
-          language: 'pl',
+          language: webhookLang,
         }).catch(() => null);
       } else if (targetEmail && event.type === 'invoice.paid' && (obj?.amount_paid ?? 0) > 0) {
         const periodEndIso =
@@ -479,12 +516,12 @@ export function createPremiumWebhookHandler(config?: FirestoreConfig) {
           toEmail: targetEmail,
           recipientName: obj?.customer_details?.name,
           eventType: 'subscription_renewed',
-          planName: plan.labelPl,
+          planName: webhookPlanLabel,
           priceFormattedPln: plan.priceFormattedPln,
           expiresAtIso: periodEndIso,
           remainingDays: plan.durationDays,
           transactionId: event.id,
-          language: 'pl',
+          language: webhookLang,
         }).catch(() => null);
       }
 
@@ -614,7 +651,11 @@ export function createPremiumRouter(config: FirestoreConfig): Router {
         ? privateInfoDoc.data.email.trim().toLowerCase()
         : '');
 
-    const lang = settingsDoc?.data?.language === 'en' ? 'en' : 'pl';
+    const resolvedAppLang = resolveAppLanguageFromRequest(
+      settingsDoc?.data?.language,
+      params.req.headers['accept-language']
+    );
+    const lang = resolveEmailLanguage(resolvedAppLang);
     const result = await sendPremiumTransactionalEmail({
       toEmail,
       recipientName: params.recipientName,
@@ -842,7 +883,12 @@ export function createPremiumRouter(config: FirestoreConfig): Router {
       const origin = resolveSafeReturnOrigin(req);
       const successUrl = `${origin}/settings?section=premium&checkout=success&session_id={CHECKOUT_SESSION_ID}`;
       const cancelUrl = `${origin}/settings?section=premium&checkout=cancelled`;
-      const checkoutLocale = settingsDoc?.data?.language === 'en' ? 'en' : 'pl';
+      const resolvedAppLang = resolveAppLanguageFromRequest(
+        settingsDoc?.data?.language,
+        req.headers['accept-language']
+      );
+      const checkoutLocale = resolveStripeCheckoutLocale(resolvedAppLang);
+      const emailLang = resolveEmailLanguage(resolvedAppLang);
 
       const formBody = new URLSearchParams();
       formBody.set('mode', 'subscription');
@@ -859,8 +905,10 @@ export function createPremiumRouter(config: FirestoreConfig): Router {
       formBody.set('metadata[planId]', plan.id);
       formBody.set('metadata[durationDays]', String(plan.durationDays));
       formBody.set('metadata[trialEligible]', trialEligible ? 'true' : 'false');
+      formBody.set('metadata[language]', emailLang);
       formBody.set('subscription_data[metadata][uid]', caller.uid);
       formBody.set('subscription_data[metadata][planId]', plan.id);
+      formBody.set('subscription_data[metadata][language]', emailLang);
       if (trialEligible) {
         formBody.set(
           'subscription_data[trial_period_days]',
@@ -906,10 +954,15 @@ export function createPremiumRouter(config: FirestoreConfig): Router {
         formBody.set('line_items[0][price_data][recurring][interval]', 'year');
         formBody.set('line_items[0][price_data][recurring][interval_count]', '1');
       }
-      formBody.set('line_items[0][price_data][product_data][name]', plan.labelPl);
+      formBody.set(
+        'line_items[0][price_data][product_data][name]',
+        emailLang === 'pl' ? plan.labelPl : plan.labelEn
+      );
       formBody.set(
         'line_items[0][price_data][product_data][description]',
-        `${plan.durationDays} dni dostępu do motywów profilu, animowanych ramek wokół zdjęcia, teł oraz ekskluzywnych stylów profilu.`
+        emailLang === 'pl'
+          ? `${plan.durationDays} dni dostępu do motywów profilu, animowanych ramek wokół zdjęcia, teł oraz ekskluzywnych stylów profilu.`
+          : `${plan.durationDays} days of access to profile themes, animated avatar frames, backgrounds, and exclusive profile styles.`
       );
       formBody.set('line_items[0][quantity]', '1');
 
@@ -1361,7 +1414,7 @@ export function createPremiumRouter(config: FirestoreConfig): Router {
           paymentStatus: isStripeTrialStart ? 'trial' : 'paid',
           currency: 'PLN',
           amountGrosze: effectiveAmountGrosze,
-          autoRenew: true,
+          autoRenew: !expandedSub?.cancel_at_period_end,
           stripeSessionId: rawSessionId,
           startedAt: nowDate.toISOString(),
           expiresAt: expiresDate.toISOString(),
@@ -1546,7 +1599,13 @@ export function createPremiumRouter(config: FirestoreConfig): Router {
         trial_end?: number | null;
         cancel_at_period_end?: boolean;
       };
-      const currentExpiresMs = new Date(String(subDoc.data.expiresAt || 0)).getTime();
+      const parsedCurrentExpires =
+        subDoc.data.expiresAt instanceof Date
+          ? subDoc.data.expiresAt.getTime()
+          : typeof subDoc.data.expiresAt === 'string'
+          ? Date.parse(subDoc.data.expiresAt)
+          : NaN;
+      const currentExpiresMs = Number.isFinite(parsedCurrentExpires) ? parsedCurrentExpires : 0;
       const rawEndSec =
         stripeSub.status === 'trialing' && typeof stripeSub.trial_end === 'number'
           ? stripeSub.trial_end

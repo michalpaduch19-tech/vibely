@@ -111,7 +111,7 @@ const previewLookupCache = new Map<string, { expiresAt: number; url: string | nu
 let spotifyTokenCache: SpotifyTokenCache | null = null;
 
 const CATEGORY_QUERIES: Record<string, string[]> = {
-  popular: ['the weeknd dua lipa billie eilish', 'sanah dawid podsiadlo'],
+  popular: ['the weeknd dua lipa billie eilish', 'ed sheeran coldplay stromae'],
   latest: ['2025 pop hits', 'new music 2025'],
   polish: ['sanah dawid podsiadlo mata taco hemingway', 'sobel daria zawialow'],
   trending: ['tiktok viral hits', 'sabrina carpenter bruno mars'],
@@ -133,9 +133,43 @@ function getSpotifyCredentials(): { clientId: string; clientSecret: string } | n
   return { clientId, clientSecret };
 }
 
+const EUROPE_LANG_TO_MARKET: Record<string, string> = {
+  pl: 'PL', de: 'DE', fr: 'FR', es: 'ES', it: 'IT', pt: 'PT', nl: 'NL',
+  en: 'GB', sv: 'SE', no: 'NO', nb: 'NO', nn: 'NO', da: 'DK', fi: 'FI',
+  is: 'IS', fo: 'FO', ga: 'IE', cs: 'CZ', sk: 'SK', hu: 'HU', ro: 'RO',
+  bg: 'BG', hr: 'HR', sl: 'SI', sr: 'RS', bs: 'BA', mk: 'MK', sq: 'AL',
+  el: 'GR', mt: 'MT', et: 'EE', lv: 'LV', lt: 'LT', uk: 'UA', tr: 'TR',
+  ca: 'ES', ka: 'GE',
+};
+
 function getDefaultMarket(): string {
-  const raw = (process.env.SPOTIFY_MARKET || 'PL').trim().toUpperCase();
-  return /^[A-Z]{2}$/.test(raw) ? raw : 'PL';
+  const raw = (process.env.SPOTIFY_MARKET || '').trim().toUpperCase();
+  if (/^[A-Z]{2}$/.test(raw)) return raw;
+  return 'GB';
+}
+
+function parseAcceptLanguageMarket(header: unknown): string | null {
+  if (typeof header !== 'string' || !header.trim()) return null;
+  const parts = header.split(',');
+  for (const part of parts) {
+    const tag = part.split(';')[0]?.trim();
+    if (!tag) continue;
+    const subtags = tag.replace('_', '-').split('-');
+    if (subtags.length >= 2) {
+      const region = subtags[subtags.length - 1].toUpperCase();
+      if (/^[A-Z]{2}$/.test(region)) return region;
+    }
+    const base = subtags[0].toLowerCase();
+    if (EUROPE_LANG_TO_MARKET[base]) return EUROPE_LANG_TO_MARKET[base];
+  }
+  return null;
+}
+
+function resolveRequestMarket(req: Request): string {
+  if (typeof req.query.country === 'string' && /^[A-Za-z]{2}$/.test(req.query.country.trim())) {
+    return req.query.country.trim().toUpperCase();
+  }
+  return parseAcceptLanguageMarket(req.headers['accept-language']) || getDefaultMarket();
 }
 
 function getCached(key: string): CacheEntry | null {
@@ -610,9 +644,7 @@ export function createMusicRouter(): Router {
     const category = CATEGORY_QUERIES[rawCat] ? rawCat : 'popular';
     const parsedLimit = Number(req.query.limit);
     const limit = Number.isFinite(parsedLimit) ? Math.min(30, Math.max(4, Math.round(parsedLimit))) : 18;
-    const country = typeof req.query.country === 'string' && /^[A-Za-z]{2}$/.test(req.query.country.trim())
-      ? req.query.country.trim().toUpperCase()
-      : getDefaultMarket();
+    const country = resolveRequestMarket(req);
 
     const cacheKey = `feed::${category}::${limit}::${country}`;
     const cached = getCached(cacheKey);
@@ -681,9 +713,7 @@ export function createMusicRouter(): Router {
     const query = rawQuery.slice(0, 120);
     const parsedLimit = Number(req.query.limit);
     const limit = Number.isFinite(parsedLimit) ? Math.min(30, Math.max(1, Math.round(parsedLimit))) : 20;
-    const country = typeof req.query.country === 'string' && /^[A-Za-z]{2}$/.test(req.query.country.trim())
-      ? req.query.country.trim().toUpperCase()
-      : getDefaultMarket();
+    const country = resolveRequestMarket(req);
 
     if (!query) {
       const result = await searchPlayableMusic('top hits pop', limit, country).catch(() => ({

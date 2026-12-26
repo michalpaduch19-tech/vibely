@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { sanitizeSafeMediaHref } from '../../utils/safeUrl';
 import {
   Bookmark,
   Calendar,
@@ -1690,7 +1691,7 @@ export function CircleFeedSection({
                     {post.attachments.map((att, idx) => (
                       <a
                         key={`${att.url}_${idx}`}
-                        href={att.url}
+                        href={sanitizeSafeMediaHref(att.url) || '#'}
                         target="_blank"
                         rel="noopener noreferrer"
                         download={att.name}

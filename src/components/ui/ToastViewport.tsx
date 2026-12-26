@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ToastVariant, useToast } from '../../context/ToastContext';
@@ -33,6 +33,93 @@ const VARIANT_META: Record<
   },
 };
 
+function SwipeableToast({
+  id,
+  variant,
+  title,
+  description,
+  onDismiss,
+  closeLabel,
+}: {
+  id: string;
+  variant: ToastVariant;
+  title: string;
+  description?: string;
+  onDismiss: (id: string) => void;
+  closeLabel: string;
+}) {
+  const meta = VARIANT_META[variant];
+  const startXRef = useRef<number | null>(null);
+  const [offsetX, setOffsetX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    startXRef.current = e.clientX;
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (startXRef.current === null) return;
+    setOffsetX(e.clientX - startXRef.current);
+  };
+
+  const handlePointerEnd = () => {
+    if (startXRef.current === null) return;
+    const finalOffset = offsetX;
+    startXRef.current = null;
+    setDragging(false);
+    if (Math.abs(finalOffset) > 85) {
+      onDismiss(id);
+    } else {
+      setOffsetX(0);
+    }
+  };
+
+  const opacity = Math.max(0.25, 1 - Math.abs(offsetX) / 220);
+
+  return (
+    <div
+      role="status"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      style={{
+        boxShadow: 'var(--vs-shadow-popover)',
+        transform: `translateX(${offsetX}px)`,
+        opacity,
+        transition: dragging ? 'none' : 'transform 180ms ease, opacity 180ms ease',
+        touchAction: 'pan-y',
+      }}
+      className={`vs-toast-in pointer-events-auto select-none flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--vs-surface)]/95 backdrop-blur-md border cursor-grab active:cursor-grabbing ${meta.border}`}
+    >
+      <div
+        className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center ${meta.iconBg} ${meta.iconColor}`}
+      >
+        {meta.icon}
+      </div>
+      <div className="min-w-0 flex-1 pt-0.5">
+        <p className="text-sm font-semibold text-[var(--vs-ink)]">{title}</p>
+        {description && (
+          <p className="text-xs text-[var(--vs-ink-secondary)] mt-1 leading-relaxed">
+            {description}
+          </p>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={() => onDismiss(id)}
+        aria-label={closeLabel}
+        className="min-h-[36px] min-w-[36px] -mr-1 -mt-0.5 rounded-xl flex items-center justify-center text-[var(--vs-ink-muted)] hover:text-[var(--vs-ink)] hover:bg-[var(--vs-surface-subtle)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--vs-accent)]"
+      >
+        <X className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
+
 export function ToastViewport() {
   const { toasts, dismissToast } = useToast();
   const { t } = useLanguage();
@@ -41,44 +128,20 @@ export function ToastViewport() {
 
   return (
     <div
-      className="fixed z-50 bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-96 flex flex-col gap-2.5 pointer-events-none"
+      className="fixed z-50 top-[max(12px,env(safe-area-inset-top))] right-4 left-4 md:left-auto md:w-96 flex flex-col gap-2.5 pointer-events-none"
       aria-live="polite"
     >
-      {toasts.map((toast) => {
-        const meta = VARIANT_META[toast.variant];
-        return (
-          <div
-            key={toast.id}
-            role="status"
-            style={{ boxShadow: 'var(--vs-shadow-popover)' }}
-            className={`vs-toast-in pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--vs-surface)]/95 backdrop-blur-md border ${meta.border}`}
-          >
-            <div
-              className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center ${meta.iconBg} ${meta.iconColor}`}
-            >
-              {meta.icon}
-            </div>
-            <div className="min-w-0 flex-1 pt-0.5">
-              <p className="text-sm font-semibold text-[var(--vs-ink)]">
-                {toast.title}
-              </p>
-              {toast.description && (
-                <p className="text-xs text-[var(--vs-ink-secondary)] mt-1 leading-relaxed">
-                  {toast.description}
-                </p>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => dismissToast(toast.id)}
-              aria-label={t.common.closeNotification}
-              className="min-h-[36px] min-w-[36px] -mr-1 -mt-0.5 rounded-xl flex items-center justify-center text-[var(--vs-ink-muted)] hover:text-[var(--vs-ink)] hover:bg-[var(--vs-surface-subtle)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--vs-accent)]"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        );
-      })}
+      {toasts.map((toast) => (
+        <SwipeableToast
+          key={toast.id}
+          id={toast.id}
+          variant={toast.variant}
+          title={toast.title}
+          description={toast.description}
+          onDismiss={dismissToast}
+          closeLabel={t.common.closeNotification}
+        />
+      ))}
     </div>
   );
 }

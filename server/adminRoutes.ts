@@ -19,6 +19,7 @@ import {
 import {
   buildPremiumEmailLogWrite,
   getEmailProviderConfig,
+  isValidEmailAddress,
   parseEmailRecipientList,
   sanitizeEmailHtml,
   sendCustomOutboundEmail,
@@ -777,8 +778,6 @@ export function createAdminRouter(config: FirestoreConfig): Router {
             adminRoleDocs.length +
             (staff.isBootstrapAdmin &&
             !adminRoleDocs.some((docItem) => docItem.id === staff.uid)
-              ? 1
-              : !staff.isBootstrapAdmin
               ? 1
               : 0),
         },
@@ -1641,6 +1640,25 @@ export function createAdminRouter(config: FirestoreConfig): Router {
             code: 'ADMIN_ROLE_REQUIRED',
           });
           return;
+        }
+        if (targetType === 'message') {
+          if (!reportId) {
+            res.status(400).json({
+              error: 'A valid reportId is required to delete a reported direct message.',
+            });
+            return;
+          }
+          const reportDoc = await getFirestoreDoc(config, staff.idToken, 'reports', reportId);
+          if (
+            !reportDoc ||
+            reportDoc.data.targetType !== 'message' ||
+            reportDoc.data.targetId !== targetId
+          ) {
+            res.status(403).json({
+              error: 'Report does not authorize deletion of this direct message.',
+            });
+            return;
+          }
         }
 
         const colMap: Record<
@@ -3971,7 +3989,7 @@ export function createAdminRouter(config: FirestoreConfig): Router {
               typeof d.providerTransactionId === 'string'
                 ? d.providerTransactionId
                 : undefined,
-            language: settingsDoc?.data?.language === 'en' ? 'en' : 'pl',
+            language: settingsDoc?.data?.language === 'pl' ? 'pl' : 'en',
           });
 
           const writes: FirestoreWrite[] = [
@@ -4150,10 +4168,8 @@ export function createAdminRouter(config: FirestoreConfig): Router {
               ? req.body.country.trim().toUpperCase()
               : 'PL';
           const country = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : 'PL';
-          const email =
-            typeof req.body?.email === 'string' && req.body.email.includes('@')
-              ? req.body.email.trim().slice(0, 120)
-              : '';
+          const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+          const email = isValidEmailAddress(rawEmail) ? rawEmail.slice(0, 120) : '';
 
           const createParams = new URLSearchParams({
             type: 'express',

@@ -829,6 +829,10 @@ export function createCircleRouter(firebaseConfig: FirestoreConfig): Router {
         res.status(404).json({ error: 'Nie znaleziono prośby lub grupy.' });
         return;
       }
+      if (String(reqDoc.data.status || '') !== 'pending') {
+        res.status(409).json({ error: 'Ta prośba została już rozpatrzona.' });
+        return;
+      }
 
       const now = new Date();
       const circleName = String(circleDoc.data.name || '');
@@ -848,6 +852,11 @@ export function createCircleRouter(firebaseConfig: FirestoreConfig): Router {
 
       if (decision === 'approve') {
         const membersCount = Number(circleDoc.data.membersCount || 0);
+        const memberLimit = Number(circleDoc.data.memberLimit || 0);
+        if (memberLimit > 0 && membersCount >= memberLimit) {
+          res.status(409).json({ error: 'Osiągnięto limit członków tej grupy.' });
+          return;
+        }
         const memberData: Record<string, unknown> = {
           circleId,
           uid: targetUid,
@@ -1518,9 +1527,26 @@ export function createCircleRouter(firebaseConfig: FirestoreConfig): Router {
         res.status(400).json({ error: 'Opisz powód odwołania (min. 5 znaków).' });
         return;
       }
-      const reportDoc = await getFirestoreDoc(firebaseConfig, user.idToken, 'circleReports', reportId);
+      const [reportDoc, actorMem] = await Promise.all([
+        getFirestoreDoc(firebaseConfig, user.idToken, 'circleReports', reportId),
+        getFirestoreDoc(firebaseConfig, user.idToken, 'circleMembers', `${circleId}_${user.uid}`),
+      ]);
       if (!reportDoc || reportDoc.data.circleId !== circleId) {
         res.status(404).json({ error: 'Zgłoszenie nie istnieje.' });
+        return;
+      }
+      if (!actorMem) {
+        res.status(403).json({ error: 'Brak dostępu do tej grupy.' });
+        return;
+      }
+      const actorRole = String(actorMem.data.role || '');
+      const isCircleStaff = ['owner', 'admin', 'moderator'].includes(actorRole);
+      const isReporter = String(reportDoc.data.reporterId || '') === user.uid;
+      const isTarget =
+        String(reportDoc.data.targetAuthorId || '') === user.uid ||
+        String(reportDoc.data.targetUid || '') === user.uid;
+      if (!isCircleStaff && !isReporter && !isTarget) {
+        res.status(403).json({ error: 'Nie masz uprawnień do odwołania od tego zgłoszenia.' });
         return;
       }
       const prevHist = Array.isArray(reportDoc.data.resolutionHistory) ? reportDoc.data.resolutionHistory : [];

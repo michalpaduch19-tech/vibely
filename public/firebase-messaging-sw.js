@@ -96,8 +96,11 @@ self.addEventListener('push', (event) => {
     ...(image ? { image } : {}),
     tag,
     renotify: true,
+    requireInteraction: false,
+    silent: false,
+    dir: 'auto',
     timestamp,
-    vibrate: [120, 40, 120],
+    vibrate: [180, 70, 180],
     actions: [
       { action: 'open', title: 'Otwórz' },
       { action: 'dismiss', title: 'Zamknij' },

@@ -73,12 +73,12 @@ import { getEffectivePremiumCustomization } from '../../utils/premium';
 import { CameraCapturePanel } from '../media/CameraCapturePanel';
 import { Avatar } from '../ui/Avatar';
 import { Button, IconButton } from '../ui/Button';
+import { EmojiReactionPicker } from '../ui/EmojiReactionPicker';
 import { VibeLoader } from '../ui/FeedbackStates';
 import { Modal } from '../ui/Modal';
 import { VoiceMessagePlayer } from './VoiceMessagePlayer';
 
 const PRIMARY_REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '🙏'];
-const MORE_REACTIONS = ['🔥', '👏', '🥳', '🫶', '💯', '🤯'];
 const COMPOSER_EMOJIS = [
   '❤️',
   '👍',
@@ -1217,10 +1217,6 @@ export function MessageThread({
     }
   };
 
-  const reactionPalette = expandedReactions
-    ? [...PRIMARY_REACTIONS, ...MORE_REACTIONS]
-    : PRIMARY_REACTIONS;
-
   const isEcdhActive = securityInfo?.mode !== 'sealed';
 
   return (
@@ -2097,38 +2093,51 @@ export function MessageThread({
                       <div
                         className={`vs-reaction-tray-in absolute ${
                           idx <= 1 ? 'top-full mt-1.5 origin-top' : 'bottom-full mb-1.5 origin-bottom'
-                        } z-40 flex flex-wrap items-center gap-1 w-max max-w-[min(260px,calc(100vw-2rem))] px-2.5 py-1.5 rounded-2xl bg-[var(--vs-surface-elevated)] border border-[var(--vs-border)] shadow-xl ${
-                          isMine ? 'end-0' : 'start-0'
-                        }`}
+                        } z-40 ${isMine ? 'end-0' : 'start-0'}`}
                       >
-                        {reactionPalette.map((emoji, emojiIdx) => (
-                          <button
-                            key={emoji}
-                            type="button"
-                            style={{ animationDelay: `${Math.min(emojiIdx, 10) * 18}ms` }}
-                            onClick={() => {
+                        {expandedReactions ? (
+                          <EmojiReactionPicker
+                            selectedEmoji={myReaction}
+                            onSelect={(emoji) => {
                               setReactionPickerMsgId(null);
                               setExpandedReactions(false);
                               onToggleReaction(msg, emoji);
                             }}
-                            className={`vs-reaction-emoji-pop w-8 h-8 rounded-full flex items-center justify-center text-lg transition-transform duration-150 hover:scale-125 active:scale-90 cursor-pointer ${
-                              myReaction === emoji
-                                ? 'bg-[var(--vs-accent-soft)] ring-1 ring-[var(--vs-accent)]'
-                                : 'hover:bg-[var(--vs-surface-subtle)]'
-                            }`}
-                          >
-                            {emoji}
-                          </button>
-                        ))}
-                        {!expandedReactions && (
-                          <button
-                            type="button"
-                            aria-label={t.messages.moreReactionsAria}
-                            onClick={() => setExpandedReactions(true)}
-                            className="vs-reaction-emoji-pop w-7 h-7 rounded-full bg-[var(--vs-surface-subtle)] hover:bg-[var(--vs-surface-hover)] text-[var(--vs-ink-secondary)] flex items-center justify-center transition-transform duration-150 hover:scale-110 active:scale-90 cursor-pointer"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
+                            onClose={() => {
+                              setExpandedReactions(false);
+                              setReactionPickerMsgId(null);
+                            }}
+                          />
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-1 w-max max-w-[min(280px,calc(100vw-2rem))] px-2.5 py-1.5 rounded-2xl bg-[var(--vs-surface-elevated)] border border-[var(--vs-border)] shadow-xl">
+                            {PRIMARY_REACTIONS.map((emoji, emojiIdx) => (
+                              <button
+                                key={emoji}
+                                type="button"
+                                style={{ animationDelay: `${Math.min(emojiIdx, 10) * 18}ms` }}
+                                onClick={() => {
+                                  setReactionPickerMsgId(null);
+                                  setExpandedReactions(false);
+                                  onToggleReaction(msg, emoji);
+                                }}
+                                className={`vs-reaction-emoji-pop w-8 h-8 rounded-full flex items-center justify-center text-lg transition-transform duration-150 hover:scale-125 active:scale-90 cursor-pointer ${
+                                  myReaction === emoji
+                                    ? 'bg-[var(--vs-accent-soft)] ring-1 ring-[var(--vs-accent)]'
+                                    : 'hover:bg-[var(--vs-surface-subtle)]'
+                                }`}
+                              >
+                                {emoji}
+                              </button>
+                            ))}
+                            <button
+                              type="button"
+                              aria-label={t.messages.moreReactionsAria}
+                              onClick={() => setExpandedReactions(true)}
+                              className="vs-reaction-emoji-pop w-7 h-7 rounded-full bg-[var(--vs-surface-subtle)] hover:bg-[var(--vs-surface-hover)] text-[var(--vs-ink-secondary)] flex items-center justify-center transition-transform duration-150 hover:scale-110 active:scale-90 cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         )}
                       </div>
                     )}

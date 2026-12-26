@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { sanitizeSafeMediaHref } from '../../utils/safeUrl';
 import {
   Calendar,
   CheckCircle2,
@@ -618,7 +619,7 @@ export const CircleTasksSection: React.FC<CircleTasksSectionProps> = ({
               {(selectedTask.attachments || []).length > 0 && (
                 <div className="space-y-1.5">
                   {selectedTask.attachments.map((att) => (
-                    <a key={att.id} href={att.url} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-xl border border-[var(--vc-border)] bg-[var(--vc-surface-secondary)] px-3 py-2 text-[12px] text-[var(--vc-text)] hover:border-[var(--vc-violet)]">
+                    <a key={att.id} href={sanitizeSafeMediaHref(att.url) || '#'} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-xl border border-[var(--vc-border)] bg-[var(--vc-surface-secondary)] px-3 py-2 text-[12px] text-[var(--vc-text)] hover:border-[var(--vc-violet)]">
                       <span className="truncate">{att.name}</span>
                       <span className="text-[var(--vs-accent-ink)]">{isPl ? 'Otwórz' : 'Open'}</span>
                     </a>

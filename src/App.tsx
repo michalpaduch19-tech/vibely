@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { Suspense, lazy, useState } from 'react';
-import { PartnerEntryAdOverlay } from './components/brand/PartnerEntryAdOverlay';
 import { SplashScreen } from './components/brand/SplashScreen';
 import { EmailVerificationBanner } from './components/auth/EmailVerificationBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -128,7 +127,6 @@ function AppContent() {
     needsOnboarding,
   } = useWorkspace();
   const { currentPath } = useRouter();
-  const [hasDismissedEntryAd, setHasDismissedEntryAd] = useState(false);
   const [minLoadElapsed, setMinLoadElapsed] = useState(false);
   const publicInfoDocId = resolveInfoDocFromPath(currentPath);
 
@@ -169,9 +167,6 @@ function AppContent() {
         <OfflineBanner />
         <WelcomeScreen />
         <ToastViewport />
-        {!hasDismissedEntryAd && (
-          <PartnerEntryAdOverlay onDismiss={() => setHasDismissedEntryAd(true)} />
-        )}
       </>
     );
   }
@@ -198,9 +193,6 @@ function AppContent() {
       </AppShell>
       <QuickComposerModal />
       <ToastViewport />
-      {!hasDismissedEntryAd && (
-        <PartnerEntryAdOverlay onDismiss={() => setHasDismissedEntryAd(true)} />
-      )}
     </>
   );
 }

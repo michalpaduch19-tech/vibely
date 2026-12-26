@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { sanitizeSafeMediaHref } from '../../utils/safeUrl';
 import {
   Archive,
   ArrowRightLeft,
@@ -1579,7 +1580,7 @@ export function CircleChannelsChat({
                                   return (
                                     <a
                                       key={att.id}
-                                      href={att.url}
+                                      href={sanitizeSafeMediaHref(att.url) || '#'}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="block overflow-hidden rounded-xl border border-[var(--vc-border)] bg-[var(--vc-surface-secondary)]"
@@ -1626,7 +1627,7 @@ export function CircleChannelsChat({
                                 return (
                                   <a
                                     key={att.id}
-                                    href={att.url}
+                                    href={sanitizeSafeMediaHref(att.url) || '#'}
                                     download={att.name}
                                     target="_blank"
                                     rel="noopener noreferrer"
@@ -2415,7 +2416,7 @@ export function CircleChannelsChat({
                       {channelMedia.map((m) => (
                         <a
                           key={m.id}
-                          href={m.url}
+                          href={sanitizeSafeMediaHref(m.url) || '#'}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="overflow-hidden rounded-xl border border-[var(--vc-border)] bg-[var(--vc-surface-secondary)] aspect-square"
@@ -2440,7 +2441,7 @@ export function CircleChannelsChat({
                     channelFiles.map((f) => (
                       <a
                         key={f.id}
-                        href={f.url}
+                        href={sanitizeSafeMediaHref(f.url) || '#'}
                         download={f.name}
                         target="_blank"
                         rel="noopener noreferrer"

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { sanitizeSafeMediaHref } from '../../utils/safeUrl';
 import {
   Download,
   FolderPlus,
@@ -278,8 +279,8 @@ export function CircleAlbumSection({
                         <Heart className={`w-3.5 h-3.5 ${liked ? 'fill-current' : ''}`} />
                         <span>{count}</span>
                       </button>
-                      {item.allowDownload && (
-                        <a href={item.mediaUrl} download className="p-1 hover:text-[var(--vc-text)]" title={isPl ? 'Pobierz' : 'Download'}>
+                      {item.allowDownload && sanitizeSafeMediaHref(item.mediaUrl) && (
+                        <a href={sanitizeSafeMediaHref(item.mediaUrl)} download className="p-1 hover:text-[var(--vc-text)]" title={isPl ? 'Pobierz' : 'Download'}>
                           <Download className="w-3.5 h-3.5" />
                         </a>
                       )}

@@ -146,7 +146,7 @@ function formatDateForEmail(iso: string | undefined, isEn: boolean): string {
   if (!iso) return '—';
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return '—';
-  return parsed.toLocaleDateString(isEn ? 'en-US' : 'pl-PL', {
+  return parsed.toLocaleDateString(isEn ? 'en-GB' : 'pl-PL', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -571,10 +571,38 @@ export function parseEmailRecipientList(raw: unknown, maxCount = 20): string[] {
 }
 
 export function sanitizeEmailHtml(rawHtml: string): string {
-  return rawHtml
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript\s*:/gi, '')
+  const withoutDangerousBlocks = rawHtml
+    .replace(
+      /<(script|style|iframe|object|embed|svg|math|form|textarea|select|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
+      ''
+    )
+    .replace(
+      /<\/?(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select|meta|link|base|noscript|frame|frameset)\b[^>]*>/gi,
+      ''
+    );
+
+  const withoutDangerousAttrs = withoutDangerousBlocks
+    .replace(/\s(?:on[a-z]+|srcdoc|formaction|xlink:href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\b(href|src|action|background|poster)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, attr, _quoted, dq, sq, bare) => {
+      const rawVal = String(dq ?? sq ?? bare ?? '').trim();
+      const decoded = rawVal
+        .replace(/&#(\d+);?/g, (_, dec) => String.fromCharCode(Number(dec) || 0))
+        .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16) || 0))
+        .replace(/[\u0000-\u0020\s]+/g, '')
+        .toLowerCase();
+      if (
+        decoded.startsWith('javascript:') ||
+        decoded.startsWith('vbscript:') ||
+        decoded.startsWith('data:text/html') ||
+        decoded.startsWith('data:image/svg')
+      ) {
+        return `${attr}=""`;
+      }
+      return match;
+    });
+
+  return withoutDangerousAttrs
+    .replace(/(?:javascript|vbscript)\s*:/gi, '')
     .trim()
     .slice(0, 75000);
 }
@@ -699,7 +727,12 @@ export async function sendCustomOutboundEmail(
   }
 
   const rawOverride = input.fromOverride ? sanitizeHeaderValue(input.fromOverride) : '';
-  const fromAddress = rawOverride && rawOverride.includes('@') ? rawOverride.slice(0, 200) : cfg.fromAddress;
+  const angleMatch = rawOverride ? /^[^<>"]{1,100}<([^<>\s]+@[^<>\s]+)>$/.exec(rawOverride) : null;
+  const isSafeOverride = Boolean(
+    rawOverride &&
+      (isValidEmailAddress(rawOverride) || (angleMatch && isValidEmailAddress(angleMatch[1])))
+  );
+  const fromAddress = isSafeOverride ? rawOverride.slice(0, 200) : cfg.fromAddress;
 
   if (cfg.provider === 'resend') {
     try {

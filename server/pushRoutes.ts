@@ -97,7 +97,7 @@ function loadStore(): PushStoreShape {
 function saveStore(store: PushStoreShape): void {
   try {
     ensureStoreDir();
-    const tmp = `${SUBSCRIPTIONS_FILE}.tmp`;
+    const tmp = `${SUBSCRIPTIONS_FILE}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(store, null, 2), 'utf8');
     fs.renameSync(tmp, SUBSCRIPTIONS_FILE);
   } catch (err) {
@@ -151,7 +151,7 @@ function sanitizeImageUrl(raw: unknown): string | undefined {
   if (typeof raw !== 'string') return undefined;
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 1024) return undefined;
-  if (trimmed.startsWith('/')) return trimmed;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === 'https:') return parsed.toString();
@@ -269,6 +269,7 @@ export function createPushRouter(config: FirestoreConfig): Router {
   async function requireAuthUser(req: Request): Promise<{
     uid: string;
     email: string;
+    emailVerified: boolean;
     idToken: string;
   } | null> {
     if (!adminAuth) return null;
@@ -280,6 +281,7 @@ export function createPushRouter(config: FirestoreConfig): Router {
       return {
         uid: decoded.uid,
         email: (decoded.email || '').trim().toLowerCase(),
+        emailVerified: Boolean(decoded.email_verified),
         idToken,
       };
     } catch {
@@ -287,8 +289,13 @@ export function createPushRouter(config: FirestoreConfig): Router {
     }
   }
 
-  async function isUserModerator(uid: string, email: string, idToken: string): Promise<boolean> {
-    if (email === BOOTSTRAP_ADMIN_EMAIL) return true;
+  async function isUserModerator(
+    uid: string,
+    email: string,
+    emailVerified: boolean,
+    idToken: string
+  ): Promise<boolean> {
+    if (emailVerified && email === BOOTSTRAP_ADMIN_EMAIL) return true;
     const [adminDoc, modDoc] = await Promise.all([
       getFirestoreDoc(config, idToken, 'admins', uid).catch(() => null),
       getFirestoreDoc(config, idToken, 'moderators', uid).catch(() => null),
@@ -556,12 +563,10 @@ export function createPushRouter(config: FirestoreConfig): Router {
     }
 
     const category = mapNotificationTypeToCategory(body?.category ?? body?.type);
-    if (category === 'system' && recipientId !== user.uid) {
-      const isMod = await isUserModerator(user.uid, user.email, user.idToken);
-      if (!isMod) {
-        res.status(403).json({ error: 'FORBIDDEN_SYSTEM_PUSH' });
-        return;
-      }
+    const isMod = await isUserModerator(user.uid, user.email, user.emailVerified, user.idToken);
+    if (category === 'system' && recipientId !== user.uid && !isMod) {
+      res.status(403).json({ error: 'FORBIDDEN_SYSTEM_PUSH' });
+      return;
     }
 
     // Never push self-triggered social events (except system test/reminder)
@@ -578,6 +583,60 @@ export function createPushRouter(config: FirestoreConfig): Router {
     const conversationId = sanitizeText(body?.conversationId, 128);
     const entityId = sanitizeText(body?.entityId, 128);
     const notificationId = sanitizeText(body?.notificationId, 128);
+
+    // Verify caller legitimacy for cross-user pushes to prevent spoofing/spam
+    if (recipientId !== user.uid && !isMod) {
+      const blockedDoc = await getFirestoreDoc(
+        config,
+        user.idToken,
+        'blockedUsers',
+        `${recipientId}_${user.uid}`
+      ).catch(() => null);
+      if (blockedDoc) {
+        res.status(403).json({ error: 'RECIPIENT_BLOCKED' });
+        return;
+      }
+
+      if (category === 'dm') {
+        if (!SAFE_ID_REGEX.test(conversationId)) {
+          res.status(400).json({ error: 'CONVERSATION_REQUIRED' });
+          return;
+        }
+        const convDoc = await getFirestoreDoc(
+          config,
+          user.idToken,
+          'conversations',
+          conversationId
+        ).catch(() => null);
+        const participants = Array.isArray(convDoc?.data?.participantIds)
+          ? (convDoc!.data.participantIds as unknown[]).map((p) => String(p))
+          : [];
+        if (!participants.includes(user.uid) || !participants.includes(recipientId)) {
+          res.status(403).json({ error: 'FORBIDDEN_CONVERSATION_PUSH' });
+          return;
+        }
+      } else {
+        if (!SAFE_ID_REGEX.test(notificationId)) {
+          res.status(400).json({ error: 'NOTIFICATION_REQUIRED' });
+          return;
+        }
+        const notifDoc = await getFirestoreDoc(
+          config,
+          user.idToken,
+          'notifications',
+          notificationId
+        ).catch(() => null);
+        if (
+          !notifDoc ||
+          String(notifDoc.data?.actorId || '') !== user.uid ||
+          String(notifDoc.data?.recipientId || '') !== recipientId
+        ) {
+          res.status(403).json({ error: 'FORBIDDEN_NOTIFICATION_PUSH' });
+          return;
+        }
+      }
+    }
+
     const tag =
       sanitizeText(body?.tag, 100) ||
       (conversationId

@@ -172,6 +172,7 @@ import {
 import {
   dispatchPushEvent,
   loadLocalPushPreferences,
+  subscribeDeviceToWebPush,
   subscribeServiceWorkerPushMessages,
 } from '../services/pushService';
 import {
@@ -1768,7 +1769,33 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           window.dispatchEvent(new PopStateEvent('popstate'));
         }
       },
+      onSubscriptionChanged: () => {
+        if (
+          typeof window !== 'undefined' &&
+          'Notification' in window &&
+          window.Notification.permission === 'granted' &&
+          pushNotificationsEnabledRef.current
+        ) {
+          void subscribeDeviceToWebPush({
+            user: firebaseUser,
+            preferences: loadLocalPushPreferences(),
+          }).catch(() => {});
+        }
+      },
     });
+
+    // Silently register/sync Web Push subscription on login/install when permission is already granted
+    if (
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      window.Notification.permission === 'granted' &&
+      pushNotificationsEnabledRef.current
+    ) {
+      void subscribeDeviceToWebPush({
+        user: firebaseUser,
+        preferences: loadLocalPushPreferences(),
+      }).catch(() => {});
+    }
 
     let unsubPush: (() => void) | null = null;
     if (isWebPushConfigured) {

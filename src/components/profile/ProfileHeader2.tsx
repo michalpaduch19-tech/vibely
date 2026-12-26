@@ -286,8 +286,8 @@ export function ProfileHeader2({
     <section
       className={`w-full bg-[var(--vs-bg)] sm:bg-[var(--vs-surface)]/80 sm:border sm:border-[var(--vs-border)] sm:rounded-3xl overflow-hidden ${fontClass}`}
     >
-      {/* Top Handle Bar (Instagram-inspired clean header) */}
-      <div className="flex items-center justify-between px-3 sm:px-6 pt-3 pb-2.5">
+      {/* Top Handle Bar (desktop only; mobile uses sticky top bar in ProfilePage so username shows once) */}
+      <div className="hidden md:flex items-center justify-between px-3 sm:px-6 pt-3 pb-2.5">
         <div className="flex items-center gap-2 min-w-0">
           {isOwnProfile && onOpenCreate ? (
             <button

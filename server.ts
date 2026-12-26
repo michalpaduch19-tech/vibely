@@ -15,6 +15,16 @@ import {
   createPremiumRouter,
   createPremiumWebhookHandler,
 } from './server/premiumRoutes.ts';
+import { createVpsAuthRouter } from './server/vpsAuthRoutes.ts';
+import { createVpsDataRouter } from './server/vpsDataRoutes.ts';
+import {
+  createVpsMediaRouter,
+  createVpsUploadsStaticHandler,
+} from './server/vpsMediaRoutes.ts';
+import {
+  assertVpsConfigReady,
+  loadVpsServerConfig,
+} from './server/vpsMigrationConfig.ts';
 import type { FirestoreConfig } from './server/firestoreRest.ts';
 
 function loadFirebaseAppletConfig(): FirestoreConfig {
@@ -40,7 +50,25 @@ async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
 
   app.disable('x-powered-by');
-  const firebaseConfig = loadFirebaseAppletConfig();
+  const vpsConfig = loadVpsServerConfig();
+  if (vpsConfig.provider === 'vps') {
+    assertVpsConfigReady(vpsConfig);
+  }
+  const firebaseConfig =
+    vpsConfig.provider === 'vps' ? { projectId: '' } : loadFirebaseAppletConfig();
+
+  app.get('/api/backend/mode', (_req, res) => {
+    res.json({
+      provider: vpsConfig.provider,
+      vpsDatabaseConfigured: Boolean(vpsConfig.databaseUrl),
+      firebaseConfigured: Boolean(firebaseConfig.projectId),
+    });
+  });
+
+  // VPS self-hosted media upload & static serving (raw body parser handled inside router)
+  app.use('/api/vps/media', createVpsMediaRouter(vpsConfig));
+  app.get('/uploads/:folder/:filename', createVpsUploadsStaticHandler(vpsConfig));
+
   app.post(
     '/api/premium/webhook',
     express.raw({ type: 'application/json', limit: '256kb' }),
@@ -49,7 +77,7 @@ async function startServer() {
   const defaultJsonParser = express.json({ limit: '256kb' });
   const circlesJsonParser = express.json({ limit: '1mb' });
   app.use('/api', (req, res, next) => {
-    if (req.path === '/studio/ai-transcribe') {
+    if (req.path === '/studio/ai-transcribe' || req.path.startsWith('/vps/media')) {
       next();
       return;
     }
@@ -59,6 +87,10 @@ async function startServer() {
     }
     defaultJsonParser(req, res, next);
   });
+
+  // Mikrus VPS PostgreSQL + JWT Auth API routes
+  app.use('/api/vps/auth', createVpsAuthRouter(vpsConfig));
+  app.use('/api/vps', createVpsDataRouter(vpsConfig));
 
   app.use('/api/admin', createAdminRouter(firebaseConfig));
   app.use('/api/badges', createBadgeRouter(firebaseConfig));
